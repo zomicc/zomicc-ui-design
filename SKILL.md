@@ -153,9 +153,9 @@ license: MIT
 
 ## 手机模式（没有浏览器时）
 
-安卓 nanoMuse 的沙箱、没装浏览器的服务器上，Chromium 起不来。这时 `run` 会自己降级成"只构建"：注入样式、画图表、内嵌图片和字体、构建自检，然后打印"无浏览器模式"，**退出码是 5**。5 的意思是构建成了、但没有验证：不要当成失败去反复重跑，也不要当成通过。手机上照下面的走：
+安卓 nanoMuse 的沙箱、没装浏览器的服务器上，可能没有能用的浏览器。这时 `run` 会自己降级成"只构建"：注入样式、画图表、内嵌图片和字体、构建自检，然后打印"无浏览器模式"，**退出码是 5**。5 的意思是构建成了、但没有验证：不要当成失败去反复重跑，也不要当成通过。手机上照下面的走：
 
-1. **先自检**：`node SKILL_DIR/scripts/look.mjs doctor`。它列出 Node、Python 和三个库、浏览器各缺什么，以及这台机器上的装法（安卓沙箱是 Alpine，一般是 `apk add nodejs npm python3 py3-pillow py3-fonttools py3-brotli`）。浏览器那一行写着起不来是正常的，不用去装 chromium 和 playwright-core。
+1. **先自检**：`node SKILL_DIR/scripts/look.mjs doctor`。它列出 Node、Python 和三个库、浏览器各缺什么，以及这台机器上的装法。安卓沙箱（Alpine）现在能跑完整流程（构建 + 截图 + 机审）：`apk add nodejs npm python3 py3-pillow py3-fonttools py3-brotli chromium font-noto-cjk`，再 `npm i playwright-core --prefix SKILL_DIR/scripts --registry=https://registry.npmmirror.com`。**中文字体（font-noto-cjk）必装**：没有它，截图里的中文全是空白，机审等于白做。
 2. **流程照旧**，第 1 到第 5 步不变。样张图看不看都行：能看图就看，不能看就只读 `LOOK.md`。构建在手机上比电脑慢（沙箱比原生慢几倍），一次 `run` 等它跑完，不要同时开几个。字体没法查"实际用到哪些"，声明的会全部内嵌，页比电脑上做出来的大，不影响显示。配图要搜图和下载，网络不通就改用大字排版或界面示意。
 3. **没有机审，就把不靠眼睛能查的逐条核一遍**（在 `.src.html` 里查），每条写下结论：
    - 硬规则 4：数一遍首屏里用强调色实色的文字、按钮底色、标签底色，不超过 4 处。
