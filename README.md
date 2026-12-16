@@ -46,7 +46,7 @@
 | Windows | Node、Python 到官网装（Python 安装时勾选 "Add python.exe to PATH"）；Edge 系统自带 |
 | macOS | `brew install node python`；Edge 到官网装，或者用 `MX_BROWSER` 指定别的 Chromium 内核浏览器 |
 | Debian / Ubuntu | `sudo apt install nodejs npm python3 python3-pip chromium`，Python 的三个库用下面 pip 的方式装 |
-| 安卓 nanoMuse | 在它的沙箱里 `apk add nodejs npm python3 py3-pillow py3-fonttools py3-brotli` |
+| 安卓 nanoMuse | 在它的沙箱里 `apk add nodejs npm python3 py3-pillow py3-fonttools py3-brotli chromium font-noto-cjk`，再 `npm i playwright-core --prefix <skill 目录>/scripts --registry=https://registry.npmmirror.com`（2026-12 起在 proot 沙箱里实测能截图、能机审；font-noto-cjk 必装，否则截图里中文空白） |
 
 Python 的三个库也可以用 pip 装：`python3 -m pip install pillow fonttools brotli`（Windows 上把 `python3` 换成 `py -3`）。
 
@@ -72,14 +72,13 @@ node <skill 目录>/scripts/look.mjs doctor   # 五项：Node、Python 和三个
 
 装好后对 agent 说一句话就行，比如：`/zomicc-ui-design 给「山雾咖啡」做一个品牌首页`。点名之后它只按这个 skill 的流程走。
 
-## 手机模式（没有浏览器时）
+## 手机模式
 
-安卓 nanoMuse 的沙箱里 Chromium 起不来（它的官方文档写明：`apk add chromium` 装得上、但在 proot 下不会启动），所以手机上**只能构建，不能截图和机审**：
+安卓 nanoMuse 的沙箱（Alpine 跑在 proot 里）**能跑完整流程**（2026-12 实测：构建、截图、机审都通过），前提是依赖装齐：
 
-1. `node <skill 目录>/scripts/look.mjs doctor` 看缺什么，装 Node、Python 和三个库。不用装 chromium 和 playwright-core。
-2. 流程照常走到 `run`。它构建完会打印"无浏览器模式"，**退出码是 5**：意思是构建成了、但没有验证。agent 不会把它当成通过，也不会当成失败去反复重跑。
-3. 没有机审，skill 会要求 agent 把不靠眼睛能查的规则逐条核一遍，并在交付说明里写明"没有经过机审和看图"。
-4. 想补验证：把 `.src.html` 和它旁边的 `assets/` 目录拿到装有 Edge 的电脑上跑一遍 `run`。
+1. `node <skill 目录>/scripts/look.mjs doctor` 看缺什么。装 Node、Python 和三个库，**还要装 chromium 和 font-noto-cjk**（没有中文字体，截图里中文全是空白），再装 playwright-core。具体命令见上面"装依赖"表的安卓一行。
+2. 浏览器启动脚本会自动带安卓沙箱需要的参数（`--no-sandbox --disable-gpu --disable-dev-shm-usage`），不用手工设置。
+3. 实在装不上浏览器的环境，`run` 会降级成"只构建"：构建完打印"无浏览器模式"，**退出码是 5**，意思是构建成了、但没有验证。agent 不会把它当成通过，也不会当成失败去反复重跑。这时设 `MX_NO_BROWSER=1` 可以跳过浏览器检查。
 
 手机上构建比电脑慢（沙箱比原生慢几倍），声明的字体会全部内嵌，页比电脑上做出来的大一些。
 
