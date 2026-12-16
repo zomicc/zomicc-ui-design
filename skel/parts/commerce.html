@@ -1,0 +1,68 @@
+<!-- 电商补充区块（look：warm-photo）：一大两小，给副线产品用（器具、配件、礼盒、搭配推荐）。
+     样张里只有三张等宽的产品卡。副线产品用"一大两小"，版面有主次，也更透气。下面是完整的一节，在 warm-photo 上验证过能过机审。
+     用法：
+     1. 把 HTML 那一段整块拷进页面，放在豆单那一节的后面（和它平级，不要塞进别的 section 里）。
+     2. 把第一对 style 标签里的规则整段插到源文件 PAGE 段那条分界线注释的下面（样张自己的断点上面，不要放到断点后面）；
+        第二对 style 标签里是你的断点，放到 PAGE 段的最末尾。
+     3. 内容全部换成自己的。类名都以 px- 开头，卡片本身沿用样张的 .card。
+     尺寸有讲究，照着来，不然机审会报"卡片里有大块空白"：
+     - 大卡的照片是竖图 3 比 4（fit --w 900 --h 1200）；说明写 36 到 46 个字（两行）；规格 3 项，每项 4 到 8 个字。
+     - 横卡的照片占卡片左侧 46%、上下撑满，是一张窄长的竖图（大约 2 比 3，fit --w 800 --h 1200），主体要竖着构图：壶、杯、瓶、灯都行。
+       不要改成"照片横着放上面、文字放下面"：横卡被左边的大卡拉高之后，照片上下会各空出一块。
+     - 横卡的说明写 18 到 28 个字（一到两行），规格 2 到 3 项。文字整体垂直居中，两张卡的文字长短不同，也不会一个贴顶、一个贴底。 -->
+
+<section class="section">
+  <div class="wrap">
+    <div class="beans-head">
+      <div><h2 class="h2">副线产品标题</h2><p class="muted" style="margin-top:10px">一句话说明这一组是什么。</p></div>
+      <p class="muted small">一行补充：发货、保修这类，20 个字以内。</p>
+    </div>
+    <div class="px-mix">
+      <article class="card px-big">
+        <div class="photo"><img alt="写清楚照片里是什么" src="assets/g-1.jpg"></div>
+        <div class="body">
+          <div class="top"><h3 class="h3">产品名 型号</h3><span class="price num">¥000</span></div>
+          <p class="notes">两行说明，36 到 46 个字：材质、手感、适合谁用，写具体的，写你自己测过的数。</p>
+          <div class="meta"><span>规格</span><span>材质</span><span>颜色</span></div>
+          <a class="btn btn-line buy" href="#">加入购物袋</a>
+        </div>
+      </article>
+      <div class="px-side">
+        <article class="card px-small">
+          <div class="photo"><img alt="写清楚照片里是什么" src="assets/g-2.jpg"></div>
+          <div class="body">
+            <div class="top"><h3 class="h3">产品名</h3><span class="price num">¥000</span></div>
+            <p class="notes">一句话说明，18 到 28 个字。</p>
+            <div class="meta"><span>规格</span><span>材质</span></div>
+            <a class="btn btn-line buy" href="#">加入购物袋</a>
+          </div>
+        </article>
+        <article class="card px-small">
+          <div class="photo"><img alt="写清楚照片里是什么" src="assets/g-3.jpg"></div>
+          <div class="body">
+            <div class="top"><h3 class="h3">产品名</h3><span class="price num">¥000</span></div>
+            <p class="notes">一句话说明，18 到 28 个字。</p>
+            <div class="meta"><span>规格</span><span>材质</span></div>
+            <a class="btn btn-line buy" href="#">加入购物袋</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* 一大两小：左边大卡，右边上下两张横卡，三张等高 */
+.px-mix{display:grid;grid-template-columns:.92fr 1.08fr;gap:22px;align-items:stretch}
+.px-side{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:22px;min-width:0}
+.px-big .photo{aspect-ratio:3/4}
+.px-small{flex-direction:row;align-items:stretch;min-width:0}
+.px-small .photo{width:46%;flex:none;aspect-ratio:auto}
+.px-small .body{padding:18px 4px 0 20px;justify-content:center;min-width:0}
+</style>
+
+<!-- 这一段是你的断点：写到 PAGE 段的最末尾 -->
+<style>
+@media (max-width:980px){.px-mix{grid-template-columns:minmax(0,1fr)}.px-big .photo{aspect-ratio:16/10}}
+@media (max-width:620px){.px-small{flex-direction:column}.px-small .photo{width:100%;aspect-ratio:16/10}.px-small .body{padding:18px 4px 0;justify-content:flex-start}}
+</style>

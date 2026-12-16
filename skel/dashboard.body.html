@@ -1,0 +1,88 @@
+<!-- 骨架：数据仪表盘（look：quiet-admin）。样张里验证过的页面样式已经带进 <style> 的 PAGE 段（侧栏、顶栏、页头、指标卡、图表卡、表格）。
+     图表不用手画，写法见下面主图表卡的注释和 playbooks/dashboard.md。
+     颜色：四张指标卡各用一种（tint-2 青、tint-3 琥珀、tint-4 紫、tint-5 玫红；tint-1 是强调色，留给按钮和当前导航项），
+     标签、头像、进度条加了 tint-N 也是这个颜色，图表自动按这个顺序取色。
+     动效不用写脚本：卡片加 reveal 类就有入场动画（脚本构建时自动注入），图表自己会画出来，加了 lift 的卡片悬停会浮起 -->
+
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="#"><i>字</i>产品名</a>
+    <nav class="nav">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>概览</a>
+      <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M7 16v-5m5 5V6m5 10v-8"/></svg>这个看板</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M5 6h14M5 18h14"/></svg>明细<b>8</b></a>
+    </nav>
+    <!-- 导航分组：分组标题（.nav-title）和它下面的 <nav class="nav"> 必须包在同一个 div 里。
+         侧栏是纵向弹性容器，标题直接放进去的话，它和导航之间会多出 20px -->
+    <div>
+      <div class="nav-title">系统</div>
+      <nav class="nav"><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>设置</a></nav>
+    </div>
+    <div class="me"><span class="av">林</span><div><b>姓名</b><span>职位</span></div></div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="crumb">一级 / <b>这个页面</b></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>搜索<kbd>Ctrl K</kbd></div>
+      <button class="icon-btn bell" aria-label="通知"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
+    </header>
+
+    <div class="content">
+      <!-- 页头：标题、一句说明；右边是时间范围切换（.seg，当前项加 on）和主操作 -->
+      <div class="page-head">
+        <div><h1 class="h1">看板标题</h1><p>一句话说明这个看板看什么、数据截至哪天。</p></div>
+        <div class="actions"><nav class="seg"><a href="#">近 7 天</a><a class="on" href="#">近 30 天</a><a href="#">本年</a></nav><button class="btn btn-primary btn-sm">导出报表</button></div>
+      </div>
+
+      <!-- 指标卡：四张各一种颜色。每张：图标块和标签一行、大数字（.num 等宽）、下面一行涨跌胶囊（.delta，跌用 .down、持平用 .flat）加一句说明；
+           第一张可以带一根迷你走势，走势的颜色跟着卡片走。数字之间必须对得上（合计等于分项之和） -->
+      <div class="kpis">
+        <div class="panel kpi tint-2 reveal"><span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><label>总资产</label><strong class="num">286,542.18</strong><span class="kpi-spark"><svg data-chart="spark" data-series="254000,258200,261500,266900,264300,271800,276400,280100,286542"></svg></span><div class="kpi-foot"><span class="delta">12.8%</span><small>较上月</small></div></div>
+        <div class="panel kpi tint-3 reveal"><span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><label>今日估值</label><strong class="num">+1,285.00</strong><div class="kpi-foot"><span class="delta">0.45%</span><small>净值更新于 14:57</small></div></div>
+        <div class="panel kpi tint-4 reveal"><span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M7 16v-5m5 5V6m5 10v-8"/></svg></span><label>持仓收益率</label><strong class="num">+12.81%</strong><div class="kpi-foot"><span class="delta">1.2 个点</span><small>投入成本 254,000.00</small></div></div>
+        <div class="panel kpi tint-5 reveal"><span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span><label>待处理预警</label><strong class="num">3</strong><div class="kpi-foot"><span class="delta down">1</span><small>最近一条：白酒指数回撤超阈值</small></div></div>
+      </div>
+
+      <!-- 主图表卡（占两份）+ 侧栏（占一份），外面套 .charts：两栏等高，窄屏自动变单栏。
+           图表不用手画：一个 <svg data-chart="…"> 标签里写数据，构建时自动生成 SVG（写法见 scripts/chart.mjs 开头的注释）。
+           标题前面的色点 .dot 默认是第一种颜色，和图例的第一条对上；换颜色写 style="--cf:var(--c2)" -->
+      <div class="charts">
+        <section class="panel lift reveal">
+          <div class="panel-head"><h2 class="h2"><i class="dot"></i>持仓收益曲线</h2></div>
+          <div class="panel-body">
+            <svg data-chart="line" data-labels="09-14,10-05,10-26,11-16,12-11" data-unit="万元" data-y-min="2.9" data-y-max="3.3" data-series="我的持仓:2.90,2.96,2.93,2.98,3.05,3.03,3.10,3.08,3.16,3.21,3.19,3.27|沪深300:2.90,2.92,2.95,2.93,2.96,2.99,3.01,3.00,3.03,3.05,3.06,3.07"></svg>
+            <p class="muted" style="font-size:13px;margin-top:10px">口径：按自然日统计的累计收益，不含赎回费；基准为沪深 300。</p>
+          </div>
+        </section>
+        <!-- 右栏：侧卡（占比环图）。环图天然矮，下面接一行三个小统计（.strip），把这张卡填到和左边的大图差不多高，下面不留空。
+             差得多的时候才上下叠两块（占比 + 预警，外面套一个纵向网格），但图表行整行别超过 400px：叠高了首屏放不下明细表 -->
+        <section class="panel lift reveal">
+          <div class="panel-head"><h2 class="h2">资产配置</h2></div>
+          <div class="panel-body">
+            <svg data-chart="donut" data-center="28.7 万" data-center-label="总资产" data-slices="股票型基金:132570|混合型基金:68770|债券型基金:57308|货币型基金:27893" data-values="132,570|68,770|57,308|27,893"></svg>
+            <!-- 小统计：名称、数字、一根进度条（里面要有 <i> 当填充）。各用一种颜色（tint-N），数字要和上面的图对得上 -->
+            <div class="strip"><div class="tint-1"><span>股票型</span><b class="num">46.3%</b><div class="bar"><i style="width:46.3%"></i></div></div><div class="tint-2"><span>混合型</span><b class="num">24.0%</b><div class="bar"><i style="width:24%"></i></div></div><div class="tint-3"><span>债券型</span><b class="num">20.0%</b><div class="bar"><i style="width:20%"></i></div></div></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 明细表或预警列表：标签页、筛选、表格、分页。
+           手机上：表格在 .table-wrap 里横向滑动，表格最小宽度默认 900px，列少时给 .table-wrap 写 style="--tbl-min:640px"；
+           次要列的 <th> 和 <td> 加 hide-m（720px 以下不显示），名称、数值、变化留着。
+           操作列是文字链接（.link），一列里最多两个，危险的那一个加 danger。分类标签加 tint-N 分色；状态用 .pill（ok 正常 / warn 待处理 / off 停用） -->
+      <section class="panel table-panel reveal">
+        <nav class="tabs"><a class="on" href="#">全部 24</a><a href="#">分类一 8</a><a href="#">分类二 5</a></nav>
+        <div class="thead" style="padding-top:14px"><button class="btn btn-ghost btn-sm">筛选<span style="color:var(--ink-3)">：全部</span></button><input class="input" placeholder="搜索"></div>
+        <div class="table-wrap" style="--tbl-min:720px"><table>
+          <thead><tr><th>名称</th><th class="hide-m">分类</th><th>数值</th><th>变化</th><th class="hide-m">状态</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><b style="font-weight:550">一行明细</b></td><td class="hide-m"><span class="tag tint-4">分类</span></td><td class="num">1,280</td><td class="num" style="color:var(--up)">+4.2%</td><td class="hide-m"><span class="pill ok"><i></i>正常</span></td><td><span class="act"><a class="link" href="#">查看</a><a class="link danger" href="#">忽略</a></span></td></tr>
+            <tr><td><b style="font-weight:550">一行明细</b></td><td class="hide-m"><span class="tag tint-2">分类</span></td><td class="num">960</td><td class="num" style="color:var(--down)">-1.8%</td><td class="hide-m"><span class="pill warn"><i></i>待处理</span></td><td><span class="act"><a class="link" href="#">查看</a><a class="link danger" href="#">忽略</a></span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="foot"><span>共 24 条，当前显示 1 到 8</span><nav class="pager"><a href="#">‹</a><a class="on" href="#">1</a><a href="#">2</a><a href="#">3</a><a href="#">›</a></nav></div>
+      </section>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,97 @@
+<!-- 骨架：产品落地页（look：soft-pro）。样张里验证过的页面样式已经带进 <style> 的 PAGE 段，下面用到的类名都在里面。
+     要做的是：把每一块换成这个产品的内容；样张里没有的区块（工作方式、成效数据、客户评价、价格、常见问题）自己补，样式追加在 PAGE 段末尾。
+     区块顺序见 playbooks/landing.md：可以减，不可以乱。 -->
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="mark">字</span>品牌名</a>
+    <nav class="nav-links"><a href="#features">栏目一</a><a href="#how">栏目二</a><a href="#pricing">定价</a><a href="#">文档</a></nav>
+    <div class="nav-cta"><a class="btn btn-ghost btn-sm" href="#">登录</a><a class="btn btn-dark btn-sm" href="#">主操作</a></div>
+  </div>
+</header>
+
+<main>
+<!-- 1 首屏：左边是文案，右边是"这个产品"的界面示意。右边必须照着需求里的产品重画，不能沿用样张里的任务看板 -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill"><i></i>一条新动态，一句话</span>
+      <h1 class="display">两行大标题<br>每行四到七<em>个字</em></h1>
+      <p class="lead">一句主张：给谁、解决什么、结果是什么。</p>
+      <div class="cta"><a class="btn btn-dark" href="#">主按钮，动词开头</a><a class="btn btn-ghost" href="#">次按钮</a></div>
+      <div class="proof"><span class="faces"><b style="background:var(--id-1)">林</b><b style="background:var(--id-2)">周</b><b style="background:var(--id-3)">陈</b></span>一行信任信息，带具体数字</div>
+    </div>
+
+    <div class="stage">
+      <div class="win-wrap">
+      <div class="window">
+        <div class="win-bar"><i></i><i></i><i></i><span>产品名 · 使用场景</span></div>
+        <div class="win-body">
+          <div class="win-side"><s class="on"></s><s></s><s></s><s></s><s></s></div>
+          <div class="win-main">
+            <div class="win-head"><div><div class="win-title">界面标题</div><div class="num">一行真实的数量信息</div></div><span class="tag hi">状态标签</span></div>
+            <div class="bar"><i></i></div>
+            <!-- 界面主体：这个产品最核心的那一屏。一行一行排数据时照样张的 .tasks。
+                 内容量照这个来：标题、进度条加 4 行数据，正好填满窗口。只放两三行的话窗口下面空一块；行名一行放得下（中文 12 个字以内，英文 20 个字符以内），折行了窗口会被撑高 -->
+            <ul class="tasks">
+              <li><span class="st ok"></span><span class="t done">一行数据</span><span class="tag">分类</span><span class="av" style="--c:var(--id-1)">林</span></li>
+              <li><span class="st ok"></span><span class="t done">一行数据</span><span class="tag">分类</span><span class="av" style="--c:var(--id-2)">周</span></li>
+              <li><span class="st run"></span><span class="t">一行数据</span><span class="tag hi">进行中</span><span class="av" style="--c:var(--id-3)">陈</span></li>
+              <li><span class="st"></span><span class="t">一行数据</span><span class="tag">分类</span><span class="av" style="--c:var(--id-4)">许</span></li>
+            </ul>
+          </div>
+          <div class="win-aside"><div class="lbl">侧栏小标题</div>
+            <div class="spark"><i style="--h:38%"></i><i style="--h:56%"></i><i style="--h:44%"></i><i class="hot" style="--h:88%"></i><i style="--h:70%"></i><i style="--h:62%"></i><i style="--h:30%"></i></div>
+            <div class="load"><div>人名<span><i style="--p:82%"></i></span></div><div>人名<span><i style="--p:54%"></i></span></div><div>人名<span><i style="--p:31%"></i></span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="float float-a"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>一条通知</b><small>谁 · 多久以前</small></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 信任行：一行客户名，纯文字 -->
+<section class="logos">
+  <div class="wrap"><span>一句带数字的信任语</span><ul><li>客户名一</li><li>客户名二</li><li>客户名三</li><li>客户名四</li><li>客户名五</li></ul></div>
+</section>
+
+<!-- 3 核心功能：四张卡，一大一深一宽，每张里必须有图示（照样张 .art 的做法画这个产品的图示） -->
+<section class="section wrap" id="features">
+  <div class="sec-head"><div><h2 class="h2">区块标题<br>第二行</h2></div><p class="lead">一两句说明这一区回答什么问题。</p></div>
+  <div class="bento">
+    <article class="card b-a reveal"><h3 class="h3">功能名</h3><p>一句话说清它替用户做了什么。</p><div class="art gantt"><div>步骤一<span><i style="left:0;width:38%"></i></span></div><div>步骤二<span><i style="left:22%;width:46%"></i></span></div></div></article>
+    <article class="card reveal"><h3 class="h3">功能名</h3><p>一句话。</p><div class="art rules"><div><i>触发条件</i><svg width="28" height="8" viewBox="0 0 28 8" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M0 4h24m0 0-3-3m3 3-3 3"/></svg><i class="acc">结果</i></div></div></article>
+    <article class="card b-c reveal"><h3 class="h3">一个结果</h3><p>一句话。</p><div class="big">38<small>%</small></div></article>
+    <article class="card b-d reveal"><h3 class="h3">功能名</h3><p>一句话。</p><div class="art chat"><div class="msg"><span class="av" style="--c:var(--id-1)">林</span><p>一句用户会说的话。</p></div></div></article>
+  </div>
+</section>
+
+<!-- 4 工作方式：三步流程，横向流程图示（连线、编号圆点、每步一个小界面），不要三张纯文字卡。样式自己写 -->
+<!-- 5 成效数据：深色横幅里三到四个大数字，每个数字下一句具体说明。页面短可以砍 -->
+<!-- 6 客户评价：一条大评价配两张小卡片，有头像首字母、姓名、职位、公司，引语里有具体结果 -->
+<!-- 7 价格：三档，中间一档高亮；功能列表用对勾图标 -->
+<!-- 8 常见问题：手风琴，五到六条，默认只展开第一条。页面短可以砍 -->
+
+<!-- 9 结尾横幅 -->
+<div class="wrap"><section class="cta-band"><div><h2 class="display">一句号召<br>第二行</h2><p>一句打消顾虑的话。</p></div><a class="btn" href="#">主按钮</a></section></div>
+</main>
+
+<footer><div class="wrap">
+  <div><a class="brand" href="#"><span class="mark">字</span>品牌名</a><p class="small muted" style="margin-top:14px;max-width:22em">一句话介绍，带地点或年份。</p></div>
+  <div><h4>产品</h4><ul><li>功能总览</li><li>更新日志</li></ul></div>
+  <div><h4>资源</h4><ul><li>帮助文档</li><li>状态页</li></ul></div>
+  <div><h4>公司</h4><ul><li>关于我们</li><li>联系我们</li></ul></div>
+  <div class="foot"><span>© 2026 公司名</span><span>备案号（没有就不写）</span></div>
+</div></footer>
+
+<!-- @skel:script 页面脚本。整体换正文时（look.mjs body）从这一行起是保留的，不用拷进新的正文。
+     卡片入场动画不用在这里写：给要做动画的卡片加 reveal 类，构建时会自动注入触发脚本（四套 look 都一样）。
+     第 14 轮之前这里带着一份自己写的入场脚本，而导航的 scrolled 样式又没有脚本去触发，照骨架做的人永远拿不到那条分隔线 -->
+<script>
+(function () {
+  var nav = document.getElementById('nav');
+  if (nav) addEventListener('scroll', function () { nav.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
+})();
+</script>

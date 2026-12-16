@@ -1,0 +1,120 @@
+<!-- 骨架：电商与品牌首页（look：warm-photo）。样张里验证过的页面样式已经带进 <style> 的 PAGE 段，下面用到的类名都在里面。
+     这个 look 的命脉是实拍图：先用 imgtool 搜图、选图，再回来写页面。区块顺序见 playbooks/commerce.md。 -->
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#">品牌名<small>中文名</small></a>
+    <nav class="nav-links"><a href="#products">栏目一</a><a href="#story">栏目二</a><a href="#visit">门店</a></nav>
+    <a class="btn btn-line" href="#products">主操作</a>
+  </div>
+</header>
+
+<main>
+<!-- 1 首屏：满幅照片，左下角大标题和按钮，右下角信息卡。文字必须落在遮罩压暗的区域里（.hero-shade 已在 FOUNDATION） -->
+<section class="hero">
+  <img class="hero-bg" src="assets/hero.jpg" alt="照片内容的一句话描述">
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <div>
+      <p class="place">产地或一句话的定位</p>
+      <h1 class="display">两行大标题<br>不用逗号句号</h1>
+      <p class="lead">一句主张，带一个具体的数字或时间。</p>
+      <div class="cta"><a class="btn btn-accent" href="#products">主按钮</a><a class="btn btn-line" href="#story">次按钮</a></div>
+    </div>
+    <!-- 首屏右下角的信息卡：一行小标题、一个大号、三行"项目加内容"、一个文字链接。结构别动，内容换成这个产品自己的东西（面馆可以是"今日批次 / 手工扯面 / 已卖出 300 碗"、辣子、分量），不要照抄样张里咖啡的编号和批次 -->
+    <aside class="hero-card glass">
+      <span class="lbl">卡的标题</span>
+      <strong>No. 2412</strong>
+      <dl>
+        <div><dt>项目</dt><dd>具体信息</dd></div>
+        <div><dt>项目</dt><dd>具体信息</dd></div>
+        <div><dt>项目</dt><dd>具体信息</dd></div>
+      </dl>
+      <a class="link" href="#">文字链接</a>
+    </aside>
+  </div>
+</section>
+
+<!-- 2 主张：左边"两行衬线大标题加一段说明"，右边四个数字排成一列，两栏高度接近（信任条可以并进这里）。
+     不要改回"左边只放标题、右边说明加 2×2 数字"：左栏下面会空出一大块 -->
+<section class="section statement">
+  <div class="wrap">
+    <div>
+      <h2 class="display">一句主张<br>第二行带<em>强调</em></h2>
+      <p class="lead">一段两三行的说明，讲清楚凭什么。</p>
+      <p class="muted">再补一句细节。</p>
+    </div>
+    <div class="facts">
+      <div><b class="num">7</b><span>这个数字的含义</span></div>
+      <div><b class="num">48 h</b><span>这个数字的含义</span></div>
+      <div><b class="num">2019</b><span>这个数字的含义</span></div>
+      <div><b class="num">12 kg</b><span>这个数字的含义</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 主推产品：三张卡，图的比例一致（4:5），名称和价格一行 -->
+<section class="section beans" id="products">
+  <div class="wrap">
+    <div class="beans-head">
+      <div><h2 class="h2">区块标题</h2><p class="muted" style="margin-top:10px">一句话说明。</p></div>
+      <p class="muted small">一句补充，比如价格口径。</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="photo"><img alt="照片内容" src="assets/p-1.jpg"></div>
+        <div class="body">
+          <div class="top"><h3 class="h3">产品名 规格</h3><span class="price num">¥88</span></div>
+          <p class="notes">一两句描述，讲口感、材质或用法。</p>
+          <div class="meta"><span>200 g</span><span>规格</span><span>批次 2412</span></div>
+          <a class="btn btn-line buy" href="#">加入购物袋</a>
+        </div>
+      </article>
+      <!-- 再放两张结构相同的卡，图片换掉 -->
+    </div>
+  </div>
+</section>
+
+<!-- 4 品牌故事或工艺：左边"标题加竖图"，右边是编号步骤。左栏和步骤等高是样式自带的（竖图的底边对着最后一步），步骤说明写一行还是两行都对得上 -->
+<section class="section craft" id="story">
+  <div class="wrap">
+    <div class="side">
+      <h2 class="h2">两行标题<br>不用逗号</h2>
+      <p class="muted" style="margin-top:14px;max-width:22em">一句话引入。</p>
+      <div class="photo"><img alt="照片内容" src="assets/story.jpg"></div>
+    </div>
+    <ol class="steps">
+      <!-- 写三到五步。少于三步时右栏比左栏矮（竖图最矮 360px），右下角会空出一块；步骤超过六步，左栏改成 position:sticky;top:48px;align-self:start，竖图给固定比例 3 比 4 -->
+      <li><div><h3 class="h3">步骤名</h3><p>一两句说明，写两句，每句十来个字。</p><span class="tag">一个具体的参数</span></div></li>
+      <li><div><h3 class="h3">步骤名</h3><p>一两句说明，写两句，每句十来个字。</p><span class="tag">一个具体的参数</span></div></li>
+      <li><div><h3 class="h3">步骤名</h3><p>一两句说明，写两句，每句十来个字。</p><span class="tag">一个具体的参数</span></div></li>
+      <li><div><h3 class="h3">步骤名</h3><p>一两句说明，写两句，每句十来个字。</p><span class="tag">一个具体的参数</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5 用户评价或媒体报道：两三条，带头像首字母或出处。样式自己写，或并在上一区右侧 -->
+<!-- 6 门店或订阅：满幅照片加信息卡（如下），或者换成一张订阅表单卡 -->
+<section class="visit" id="visit">
+  <div class="photo"><img alt="照片内容" src="assets/visit.jpg"></div>
+  <div class="wrap">
+    <div>
+      <h2 class="display">两行标题<br>不用逗号</h2>
+      <p class="lead" style="margin-top:14px;max-width:22em">一句话说明。</p>
+    </div>
+    <dl class="glass">
+      <dt>地址</dt><dd>具体地址</dd>
+      <dt>营业</dt><dd>具体时间</dd>
+      <dt>电话</dt><dd class="num">具体号码</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div><a class="brand" href="#">品牌名<small>中文名</small></a><p class="small muted" style="margin-top:14px;max-width:22em">一句话介绍，带地点。</p></div>
+  <div><h4>购买</h4><ul><li>本季商品</li><li>订阅计划</li></ul></div>
+  <div><h4>了解</h4><ul><li>品牌故事</li><li>使用指南</li></ul></div>
+  <div><h4>联系</h4><ul><li>门店</li><li>批发合作</li></ul></div>
+  <div class="foot"><span>© 2026 品牌名</span><span>备案号（没有就不写）</span></div>
+</div></footer>

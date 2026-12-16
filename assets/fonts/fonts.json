@@ -1,0 +1,202 @@
+{
+ "inter": {
+  "family": "MX Inter",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "manrope": {
+  "family": "MX Manrope",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "dm-sans": {
+  "family": "MX DM Sans",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "jakarta": {
+  "family": "MX Jakarta",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "space-grotesk": {
+  "family": "MX Space Grotesk",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "instrument-serif": {
+  "family": "MX Instrument Serif",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "instrument-serif-italic": {
+  "family": "MX Instrument Serif",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "fraunces": {
+  "family": "MX Fraunces",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "playfair": {
+  "family": "MX Playfair",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "playfair-italic": {
+  "family": "MX Playfair",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "syne": {
+  "family": "MX Syne",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "bricolage": {
+  "family": "MX Bricolage",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "jetbrains-mono": {
+  "family": "MX JetBrains Mono",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "geist": {
+  "family": "MX Geist",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "geist-mono": {
+  "family": "MX Geist Mono",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "unbounded": {
+  "family": "MX Unbounded",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "archivo": {
+  "family": "MX Archivo",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "newsreader": {
+  "family": "MX Newsreader",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "newsreader-italic": {
+  "family": "MX Newsreader",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "dm-serif": {
+  "family": "MX DM Serif",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "bodoni": {
+  "family": "MX Bodoni",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "cormorant": {
+  "family": "MX Cormorant",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "gloock": {
+  "family": "MX Gloock",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "onest": {
+  "family": "MX Onest",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "figtree": {
+  "family": "MX Figtree",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "outfit": {
+  "family": "MX Outfit",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "bebas": {
+  "family": "MX Bebas",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "anton": {
+  "family": "MX Anton",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "caveat": {
+  "family": "MX Caveat",
+  "kind": "latin",
+  "weights": "variable/static"
+ },
+ "serif-sc": {
+  "family": "MX Serif SC",
+  "kind": "cjk",
+  "weights": [
+   600,
+   700,
+   900
+  ]
+ },
+ "sans-sc": {
+  "family": "MX Sans SC",
+  "kind": "cjk",
+  "weights": [
+   300,
+   400,
+   500,
+   700,
+   900
+  ]
+ },
+ "smiley": {
+  "family": "MX Smiley Sans",
+  "kind": "cjk",
+  "weights": "variable/static"
+ },
+ "wenkai": {
+  "family": "MX Wenkai",
+  "kind": "cjk",
+  "weights": "variable/static"
+ },
+ "wenkai-light": {
+  "family": "MX Wenkai Light",
+  "kind": "cjk",
+  "weights": "variable/static"
+ },
+ "xiaowei": {
+  "family": "MX XiaoWei",
+  "kind": "cjk",
+  "weights": "variable/static"
+ },
+ "huangyou": {
+  "family": "MX HuangYou",
+  "kind": "cjk",
+  "weights": "variable/static"
+ },
+ "kuaile": {
+  "family": "MX KuaiLe",
+  "kind": "cjk",
+  "weights": "variable/static"
+ },
+ "mashan": {
+  "family": "MX MaShan",
+  "kind": "cjk",
+  "weights": "variable/static"
+ }
+}

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>事件驱动架构里的幂等设计 · Datum 工程博客</title>
+<style>
+/* ================= FOUNDATION（原样保留；换肤只改 :root 里的 token） ================= */
+@mx-font newsreader 600;
+@mx-font serif-sc 900;
+@mx-font inter 400..600;
+@mx-font jetbrains-mono 400;
+@mx-font jetbrains-mono 600;
+
+/* 四种颜色各管一类意思：砖红是主色（链接、标题竖线、分类胶囊）；青是"技巧"，琥珀是"注意"，蓝是"备注"。
+   每种两个值：--c-* 用在实色的地方（线、图标、深色字），-*-soft 做浅底。浅底上要放可点的小字时用 --accent-ink（对比度够 4.5:1） */
+:root{
+  --bg:#FBF9F5; --surface:#FFFFFF; --surface-2:#F3F0E9; --ink:#1B1B1F; --ink-2:#474850; --ink-3:#5D5F6B;
+  --line:#E7E2D8; --line-strong:#CFC9BC;
+  --accent:#C2452D; --accent-soft:#FBEAE6; --accent-ink:#A8371F; --on-accent:#FFFFFF;
+  --c-teal:#0F766E; --teal-soft:#DDF1EE;
+  --c-amber:#8A5304; --amber-soft:#FBF0D2;
+  --c-blue:#1D4ED8; --blue-soft:#E3E9FB;
+  --mark:#FFF0B3;
+  --code-bg:#1C1D23; --code-ink:#E6E7EB; --code-muted:#8B90A0;
+  --font-display:"MX Newsreader","MX Serif SC","Songti SC","STSong","SimSun",serif;
+  --font-body:"MX Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --font-mono:"MX JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r-sm:8px; --r-md:12px; --r-lg:18px; --r-pill:999px;
+  --shadow-sm:0 1px 2px rgba(27,27,31,.05);
+  --shadow-md:0 14px 28px -20px rgba(27,27,31,.38);
+  --w:1160px; --gutter:24px; --col:40rem;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","tnum"}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote,table{margin:0}
+/* 断行：标题各行长度自动拉匀，最后一行不会只剩一两个字；段落的最后一行避开孤字。手动 <br> 断行不受影响。 */
+h1,h2,h3,h4,.display,.h1,.h2{text-wrap-style:balance}
+div,span,p,li,dd,blockquote,figcaption,td,th,small,label,.muted,.small,.lead{text-wrap-style:pretty}
+/* 标题的手动断行：<br class="br-d"> 只在桌面生效，<br class="br-m"> 只在手机生效 */
+.br-d{display:none}
+@media (min-width:760px){.br-d{display:inline}.br-m{display:none}}
+/* 整块的显隐：<div class="only-d"> 只在桌面显示，<div class="only-m"> 只在手机显示。示意图画两张（横版、竖版）时靠它切换 */
+.only-d{display:none}.only-m{display:block}
+@media (min-width:760px){.only-d{display:block}.only-m{display:none}}
+.diagram .only-m svg{min-width:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+img{height:auto}   /* 构建时会给每张 img 写上原始的 width 和 height（防止加载时跳动）；不写这一条，页面里的 aspect-ratio 会被 height 属性压住 */
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}   /* 写了 hidden 就一定是藏起来的：组件的 display:grid、flex 盖不掉它 */
+::selection{background:var(--mark);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{width:min(var(--w),100% - var(--gutter)*2);margin-inline:auto}
+.muted{color:var(--ink-3)}
+.num{font-variant-numeric:tabular-nums}
+mark{background:var(--mark);color:var(--ink);border-radius:3px;padding:.05em .2em}
+.top{height:60px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.top .wrap{height:100%;display:flex;align-items:center;gap:28px;font-size:14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px}
+.brand i{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:600;box-shadow:0 6px 12px -6px rgba(194,69,45,.85)}
+.top nav{display:flex;gap:22px;color:var(--ink-2)}
+.top nav a{position:relative;padding:4px 0}
+.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.top nav a:hover{color:var(--ink)}
+.top nav a:hover::after{transform:scaleX(1)}
+.top .btn{margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:var(--r-sm);font-size:14px;font-weight:500;line-height:1;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s,translate .15s,box-shadow .15s}
+.btn:active{translate:0 1px}
+.btn-dark,.btn-primary{background:var(--accent);color:#fff}
+.btn-dark:hover,.btn-primary:hover{background:var(--accent-ink);translate:0 -1px;box-shadow:0 8px 16px -10px rgba(194,69,45,.9)}
+.btn-ghost{background:var(--surface);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent-ink)}
+/* 阅读进度：贴着顶栏上沿的一条线，滚动时变长 */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;pointer-events:none}
+.progress i{display:block;height:100%;width:0;border-radius:0 3px 3px 0;background-color:var(--accent);background-image:linear-gradient(90deg,var(--accent),#E07A2E)}
+/* 标签：默认灰的；.b 青（技巧）、.c 琥珀（注意）、.d 蓝（备注） */
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:var(--r-pill);font-size:13px;font-weight:500;line-height:1;background:var(--cs,var(--surface-2));color:var(--c,var(--ink-2));white-space:nowrap}
+.tag.b{--cs:var(--teal-soft);--c:var(--c-teal)}
+.tag.c{--cs:var(--amber-soft);--c:var(--c-amber)}
+.tag.d{--cs:var(--blue-soft);--c:var(--c-blue)}
+/* 文章排版 */
+.prose{font-size:17px;line-height:1.95;letter-spacing:.005em;color:var(--ink);max-width:var(--col)}
+.prose>*+*{margin-top:1.15em}
+.prose h2,.prose h3{scroll-margin-top:84px}
+.prose h2{font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.35;letter-spacing:-.005em;margin-top:2.2em;padding-left:16px;border-left:4px solid var(--accent)}
+.prose h3{font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.45;margin-top:1.8em}
+.prose a{color:var(--accent);border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent);transition:background-color .15s}
+.prose a:hover{background:var(--accent-soft)}
+.prose strong{font-weight:600}
+.prose ul{list-style:disc}.prose ol{list-style:decimal}.prose ul,.prose ol{padding-left:1.3em}
+.prose ul li,.prose ol li{padding-left:.25em}
+.prose ul li::marker{color:var(--accent)}
+.prose ol li::marker{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.prose li+li{margin-top:.35em}
+.prose code{font-family:var(--font-mono);font-size:14px;background:var(--accent-soft);border-radius:5px;padding:.08em .38em;color:#8F3220}
+.prose pre{background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:0;overflow:hidden;font-size:14px;line-height:1.7;box-shadow:0 18px 34px -26px rgba(27,27,31,.65)}
+.prose pre .bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.07);font-family:var(--font-mono);font-size:13px;color:var(--code-muted)}
+.prose pre .bar .lang{margin-left:auto;margin-right:8px;padding:1px 8px;border-radius:5px;background:rgba(127,180,240,.16);color:#BFD9FB}
+.prose pre .bar button{background:transparent;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:2px 10px;font-family:var(--font-mono);font-size:13px;color:#D5D7DE;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.prose pre .bar button:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)}
+.prose pre .bar button.ok{background:var(--c-teal);border-color:var(--c-teal);color:#fff}
+.prose pre code{display:block;background:none;border:0;padding:16px 18px;color:inherit;font-size:inherit;overflow-x:auto;line-height:1.7}
+.prose pre .k{color:#E5AE63}.prose pre .s{color:#A8D08D}.prose pre .c{color:#8F94A4;font-style:italic}.prose pre .f{color:#7FB4F0}.prose pre .n{color:#E39A9A}
+/* 大号引文：衬线、白卡、左侧粗竖线、右上角一个淡淡的大引号 */
+.prose blockquote{position:relative;margin-inline:0;padding:22px 26px 22px 30px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:var(--surface);box-shadow:var(--shadow-sm);color:var(--ink);font-family:var(--font-display);font-size:23px;line-height:1.6}
+.prose blockquote::before{content:"“";position:absolute;right:16px;top:-14px;font-family:var(--font-display);font-size:96px;line-height:1.3;color:var(--accent-soft);pointer-events:none}
+/* 首字下沉：第一段的第一个字用 <span class="drop"> 包起来（不用 ::first-letter，构建时裁字体才看得到这个字） */
+.prose .drop{float:left;font-family:var(--font-display);font-weight:600;font-size:3.4em;line-height:.84;padding:.08em .12em 0 0;color:var(--accent)}
+/* 旁注：<aside class="note">，宽屏时飘到正文右边的空白里，窄屏和手机上是一段顶上带线的小字 */
+.prose .note{font-size:14px;line-height:1.7;color:var(--ink-2);border-left:2px solid var(--line-strong);padding-left:14px}
+.prose .note b{display:block;color:var(--ink);font-weight:600}
+/* 提示框：默认砖红；.tip 青（技巧）、.warn 琥珀（注意）、.info 蓝（备注）。左边一条粗线，底色从浅色淡到白 */
+.prose .callout{--cc:var(--accent);--cs:var(--accent-soft);display:grid;grid-template-columns:auto 1fr;gap:14px;background-color:var(--surface);background-image:linear-gradient(90deg,var(--cs),rgba(255,255,255,0) 72%);border:1px solid var(--line);border-left:4px solid var(--cc);border-radius:var(--r-md);padding:16px 18px;font-size:15px;line-height:1.8;transition:translate .2s,box-shadow .2s}
+.prose .callout.tip{--cc:var(--c-teal);--cs:var(--teal-soft)}
+.prose .callout.warn{--cc:var(--c-amber);--cs:var(--amber-soft)}
+.prose .callout.info{--cc:var(--c-blue);--cs:var(--blue-soft)}
+.prose .callout:hover{translate:0 -2px;box-shadow:var(--shadow-md)}
+.prose .callout>div{text-wrap-style:pretty}
+.prose .callout b{display:block;font-weight:600;margin-bottom:2px;color:var(--cc)}
+.prose .callout svg{margin-top:5px;color:var(--cc)}
+/* 表格：圆角描边的框，表头浅砖红底，隔行一层很淡的底色。手机上外套一层 .table-wrap 横向滑动 */
+.prose table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;line-height:1.6;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.prose .table-wrap{overflow-x:auto;max-width:100%}
+.prose .table-wrap table{min-width:560px}
+.prose th{text-align:left;font-weight:600;font-size:13px;color:var(--accent-ink);background:var(--accent-soft);padding:10px 14px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+.prose td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.prose tbody tr:nth-child(even) td{background:#FAF7F1}
+.prose tbody tr:last-child td{border-bottom:0}
+.prose td:first-child{font-weight:600}
+.prose td code{font-size:13px}
+.prose figure{margin-inline:0}
+.prose figcaption{font-size:14px;color:var(--ink-3);margin-top:10px;text-align:center}
+/* 目录：一条竖轨道，深色的指示块随滚动滑到当前小节；当前项浅砖红底 */
+.toc{position:sticky;align-self:start;top:92px;font-size:14px;line-height:1.5}
+.toc .lbl{font-size:13px;font-weight:600;color:var(--ink-3);margin-bottom:10px}
+.toc .links{position:relative;display:grid;gap:2px;padding-left:12px}
+.toc .links::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;border-radius:2px;background:var(--line)}
+.toc .links .thumb{position:absolute;left:-2px;top:0;width:4px;height:0;border-radius:2px;background:var(--accent);transition:top .32s cubic-bezier(.22,1,.36,1),height .32s cubic-bezier(.22,1,.36,1)}
+.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink-2);transition:background-color .25s,color .25s}
+.toc a:hover{color:var(--ink);background:var(--surface-2)}
+.toc a.on{color:var(--accent-ink);background:var(--accent-soft);font-weight:600}
+.toc a.sub{padding-left:24px;font-size:13px}
+/* 回到顶部：滚过一屏后才出现 */
+.totop{position:fixed;right:22px;bottom:22px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow-md);opacity:0;visibility:hidden;translate:0 8px;transition:opacity .25s,translate .25s,visibility .25s,color .15s,border-color .15s}
+.totop.show{opacity:1;visibility:visible;translate:0 0}
+.totop:hover{color:var(--accent);border-color:var(--accent)}
+/* ---------- 动效（只用 CSS）：入场只给"块"——图、提示框、引文、表格，不给每一段正文加，读起来不晃 ----------
+   给块加 reveal 类，构建时注入的脚本在它滚到眼前时加上 in。用 animation 不用 transition，hover 的位移才不会和入场抢同一个 transition */
+.reveal:not(.in){opacity:0}
+.reveal.in{animation:rd-up .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes rd-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal:not(.in){opacity:1}}
+
+/* ================= PAGE（每个项目自己写） ================= */
+.post{display:grid;grid-template-columns:240px minmax(0,1fr);gap:64px;padding-block:56px 96px}
+.post>article{min-width:0}
+.prose{min-width:0}
+.head{max-width:var(--col)}
+.cat{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:var(--r-sm);background:var(--accent);font-size:13px;font-weight:600;color:#fff}
+.title{font-family:var(--font-display);font-weight:600;font-size:clamp(34px,4.3vw,52px);line-height:1.22;letter-spacing:-.015em;margin-top:18px}
+.standfirst{font-size:20px;line-height:1.75;color:var(--ink-2);margin-top:18px;max-width:34em}
+.byline{display:flex;align-items:center;gap:12px;margin-top:24px;padding-bottom:26px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-3)}
+.byline .av{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-weight:600;font-size:14px}
+.byline b{display:block;color:var(--ink);font-weight:600;line-height:1.35}
+.head .tags{margin-top:16px}
+/* 文头图：文章头下面放一张主题示意图（内联 SVG），首屏不全是文字。图里的字不能太小，所以手机上图不缩小，横向滑动 */
+.diagram{margin-top:28px;padding:22px 22px 14px;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm)}
+.diagram .scroll{overflow-x:auto;max-width:100%}
+.diagram svg{display:block;width:100%;min-width:600px;height:auto}
+.diagram figcaption{font-size:14px;line-height:1.6;color:var(--ink-3);margin-top:10px}
+.diagram figcaption b{font-family:var(--font-mono);font-weight:600;color:var(--accent);margin-right:8px}
+.author{margin-top:56px;display:flex;gap:16px;align-items:flex-start;padding:22px 24px;border:1px solid var(--line);border-radius:var(--r-lg);background-color:var(--surface);background-image:linear-gradient(135deg,var(--accent-soft),rgba(255,255,255,0) 58%);max-width:var(--col)}
+.author p{font-size:15px;line-height:1.75;color:var(--ink-2);margin-top:4px}
+.author b{font-weight:600;font-size:16px}
+.author .av{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-weight:600;font-size:15px}   /* 实色圆头像。第 14 轮之前这里没有样式：头像的样式只写在 .byline .av 上，作者卡里的头像什么都没显示出来 */
+/* 延伸阅读：三张卡，各带一块不同颜色的封面，封面上是这篇文章的关键词（衬线大字） */
+.related-h{max-width:var(--col);margin-top:48px;font-family:var(--font-display);font-size:22px;font-weight:600}
+.related{max-width:var(--col);margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rel{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);transition:translate .2s,box-shadow .2s,border-color .2s}
+.rel:hover{translate:0 -3px;box-shadow:var(--shadow-md);border-color:var(--line-strong)}
+.rel .cover{display:grid;place-items:center;height:84px;border-radius:9px;background-color:var(--cv);background-image:linear-gradient(135deg,color-mix(in srgb,var(--cv) 70%,#fff),var(--cv))}
+.rel .cover i{font-family:var(--font-display);font-style:normal;font-size:28px;font-weight:600;line-height:1;color:rgba(255,255,255,.94)}
+.rel.a{--cv:var(--accent)}.rel.b{--cv:var(--c-teal)}.rel.c{--cv:var(--c-blue)}
+.rel b{font-size:15px;font-weight:600;line-height:1.45;color:var(--ink)}
+.rel span{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 宽屏：旁注飘进正文右侧的空白（1280px 以上右边的空白才够放） */
+@media (min-width:1280px){.prose .note{float:right;clear:right;width:150px;margin:.3rem -166px .6rem 1.4rem;border-left:0;border-top:2px solid var(--line-strong);padding:8px 0 0}}
+@media (max-width:960px){.post{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:32px 64px}.toc{position:static;order:-1;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 18px;background:var(--surface)}.toc .links{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;padding-left:0}.toc .links::before,.toc .links .thumb{display:none}.toc a{padding:5px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toc a.sub{padding-left:0}.toc a.on{background:none}.top nav{display:none}.related{grid-template-columns:minmax(0,1fr)}.rel{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"cover title" "cover desc";align-items:center}.rel .cover{grid-area:cover;height:72px}.rel>b{grid-area:title}.rel>span{grid-area:desc}}   /* 窄屏用 grid-template-areas 定位：卡里有三样东西，只写两列的话第三样会掉到第二行的第一列、挤在封面下面被截断 */
+@media (max-width:520px){.toc .links{grid-template-columns:minmax(0,1fr)}.totop{right:14px;bottom:14px}}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i></i></div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><i>D</i>Datum 工程博客</a>
+  <nav><a href="#">架构</a><a href="#">工程实践</a><a href="#">数据</a><a href="#">团队</a></nav>
+  <a class="btn btn-ghost" href="#">订阅 RSS</a>
+</div></header>
+
+<main class="wrap post">
+  <aside class="toc" aria-label="目录">
+    <div class="lbl">本文目录</div>
+    <nav class="links">
+      <i class="thumb" aria-hidden="true"></i>
+      <a href="#why">为什么必须幂等</a>
+      <a href="#key">幂等键怎么选</a>
+      <a href="#store">去重表还是状态机</a>
+      <a href="#retry" class="sub">重试与退避</a>
+      <a href="#race" class="sub">并发下的竞态</a>
+      <a href="#test">怎么验证幂等</a>
+      <a href="#end">小结</a>
+    </nav>
+  </aside>
+
+  <article>
+    <header class="head">
+      <span class="cat">架构</span>
+      <h1 class="title">事件驱动架构里的幂等设计<br>到底难在哪</h1>
+      <p class="standfirst">消息一定会重复投递。与其指望基础设施不重复，不如把“重复也没关系”设计进消费端。</p>
+      <div class="tags"><span class="tag">消息队列</span><span class="tag b">消费端幂等</span><span class="tag c">容易踩坑</span><span class="tag d">附代码</span></div>
+      <div class="byline"><span class="av">周</span><div><b>周屿</b><span>2026-12-08 发布，阅读约 9 分钟</span></div></div>
+      <!-- 文头图：一张贴题的示意图，首屏不全是文字。3 到 5 个框就够，画这篇文章的核心流程或结构 -->
+      <figure class="diagram reveal">
+        <div class="scroll only-d"><svg viewBox="0 0 720 206" role="img" aria-label="消费端幂等的流程示意">
+          <defs><marker id="arw-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--ink-3)"/></marker></defs>
+          <g font-size="15" fill="var(--ink)">
+            <rect x="16" y="28" width="124" height="48" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+            <text x="78" y="57" text-anchor="middle">重复投递的消息</text>
+            <rect x="188" y="28" width="156" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="266" y="57" text-anchor="middle" font-weight="600">① 占位：标记处理中</text>
+            <rect x="392" y="28" width="112" height="48" rx="8" fill="var(--blue-soft)" stroke="var(--c-blue)"/>
+            <text x="448" y="57" text-anchor="middle">② 执行业务</text>
+            <rect x="552" y="28" width="152" height="48" rx="8" fill="var(--c-teal)"/>
+            <text x="628" y="57" text-anchor="middle" fill="#fff">③ 落幂等记录</text>
+            <rect x="188" y="108" width="156" height="44" rx="8" fill="none" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+            <text x="266" y="135" text-anchor="middle" fill="var(--ink-2)">直接返回上次的结果</text>
+          </g>
+          <g stroke="var(--ink-3)" stroke-width="1.5" fill="none" marker-end="url(#arw-d)">
+            <path d="M140 52h40"/><path d="M344 52h40"/><path d="M504 52h40"/>
+            <path d="M266 76v24" stroke-dasharray="4 4"/>
+            <path d="M448 76v108H78V84" stroke-dasharray="4 4"/>
+          </g>
+          <g font-size="15" fill="var(--ink-3)">
+            <text x="276" y="94">处理过</text>
+            <text x="263" y="166" text-anchor="middle">失败：释放占位，等下次重试</text>
+          </g>
+          </g>
+        </svg></div>
+        <div class="scroll only-m"><svg viewBox="0 0 320 400" role="img" aria-label="消费端幂等的流程示意（竖版）">
+          <defs><marker id="arw-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--ink-3)"/></marker></defs>
+          <g font-size="15" fill="var(--ink)">
+            <rect x="16" y="6" width="200" height="44" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+            <text x="116" y="34" text-anchor="middle">重复投递的消息</text>
+            <rect x="16" y="84" width="200" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="116" y="112" text-anchor="middle" font-weight="600">① 占位：标记处理中</text>
+            <rect x="16" y="216" width="200" height="44" rx="8" fill="var(--blue-soft)" stroke="var(--c-blue)"/>
+            <text x="116" y="244" text-anchor="middle">② 执行业务</text>
+            <rect x="16" y="284" width="200" height="44" rx="8" fill="var(--c-teal)"/>
+            <text x="116" y="312" text-anchor="middle" fill="#fff">③ 落幂等记录</text>
+            <rect x="132" y="136" width="172" height="64" rx="8" fill="none" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+            <rect x="16" y="348" width="296" height="40" rx="8" fill="none" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+          </g>
+          <g stroke="var(--ink-3)" stroke-width="1.5" fill="none" marker-end="url(#arw-m)">
+            <path d="M116 50v26"/><path d="M60 128v82"/><path d="M116 260v18"/>
+            <path d="M204 128v5" stroke-dasharray="4 4"/>
+            <path d="M216 238h88v102" stroke-dasharray="4 4"/>
+          </g>
+          <g font-size="14" fill="var(--ink-3)">
+            <text x="68" y="168">没处理过</text>
+            <text x="140" y="160" fill="var(--ink-2)">处理过：</text>
+            <text x="140" y="182" fill="var(--ink-2)">直接返回上次的结果</text>
+            <text x="164" y="373" text-anchor="middle" fill="var(--ink-2)">失败：释放占位，等下次重试</text>
+          </g>
+        </svg></div>
+        <figcaption><b>图 1</b>消费端幂等的三步：先占位、再处理、最后落记录。</figcaption>
+      </figure>
+    </header>
+
+    <div class="prose" style="margin-top:36px">
+      <p><span class="drop">只</span>要消息队列的存在时间超过一次投递（at-least-once），消费端就迟早会看到同一条事件两次：网络抖动后的重试、消费者重启时的位移回退、主备切换时的重新平衡。很多人第一反应是把队列换成“恰好一次”的承诺，但那只是在小范围内成立。真正可靠的系统，都把幂等做在了消费端。</p>
+
+      <h2 id="why">为什么必须幂等</h2>
+      <p>想象一个扣款事件被消费了两次。如果没有幂等保护，用户会被扣两次钱；而加上幂等之后，第二次消费直接返回上次的结果，账目依然正确。幂等不是性能优化，是<mark>正确性的一部分</mark>。</p>
+      <blockquote class="reveal">重复投递不是异常情况，而是消息系统的常态。要为它设计，而不是去避免它。</blockquote>
+
+      <h2 id="key">幂等键怎么选</h2>
+      <aside class="note"><b>什么是幂等键</b>用来认出“这条事件之前处理过”的那个唯一标识，同一条事件每次重试都带着同一个键。</aside>
+      <p>幂等键要满足两个条件：<strong>生产方生成、全局唯一、与业务语义绑定</strong>。最常见的选择是事件 ID 加上业务主键，比如 <code>order_created:{orderId}</code>。不要用时间戳或随机数当幂等键，那样每次重试都会被当成新事件。</p>
+
+      <pre class="reveal"><div class="bar"><span>consumer.js</span><span class="lang">JavaScript</span><button type="button">复制</button></div><code><span class="k">async function</span> <span class="f">onOrder</span>(ev) {
+  <span class="c">// 幂等键：order_created:88213</span>
+  <span class="k">const</span> key = <span class="f">idemKey</span>(ev);
+  <span class="k">const</span> seen = <span class="k">await</span> store.<span class="f">claim</span>(
+    key, <span class="s">'processing'</span>);
+  <span class="k">if</span> (!seen.claimed) {
+    <span class="c">// 重复事件：返回上次的结果</span>
+    <span class="k">return</span> seen.result;
+  }
+  <span class="k">try</span> {
+    <span class="k">const</span> res = <span class="k">await</span> book.<span class="f">debit</span>(
+      ev.orderId, ev.amount);
+    <span class="k">await</span> store.<span class="f">save</span>(key, res);
+    <span class="k">return</span> res;
+  } <span class="k">catch</span> (err) {
+    <span class="c">// 失败：释放，允许下次重试</span>
+    <span class="k">await</span> store.<span class="f">release</span>(key);
+    <span class="k">throw</span> err;
+  }
+}</code></pre>
+
+      <div class="callout reveal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><div><b>容易踩的坑</b>如果在业务操作成功之后、写入幂等记录之前进程崩溃，下次重试会再执行一次。解决办法是把两步放进同一个本地事务，或者用 Outbox 模式保证最终一致。</div></div>
+
+      <h2 id="store">去重表还是状态机</h2>
+      <p>简单的场景用一张去重表就够了：唯一索引加一个状态字段。复杂一些的业务建议用状态机，因为它还能表达“处理中”“已失败”“已补偿”这些中间态。</p>
+      <table class="reveal"><thead><tr><th>方案</th><th>适合场景</th><th>代价</th></tr></thead><tbody>
+        <tr><td>去重表</td><td>操作单一、耗时短</td><td>无法表达中间状态</td></tr>
+        <tr><td>状态机</td><td>多步骤、可能失败重试</td><td>需要额外迁移与维护状态</td></tr>
+        <tr><td>Outbox</td><td>跨服务、要保证发布与落库一致</td><td>多一张表和一个投递进程</td></tr>
+      </tbody></table>
+
+      <h3 id="retry">重试与退避</h3>
+      <p>失败之后不要立刻重试。使用带抖动的指数退避，能明显降低雪崩的概率：第一次等 1 秒，之后每次翻倍，上限设为 5 分钟。</p>
+      <div class="callout tip reveal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><div><b>一个省事的写法</b>把退避算式单独封装成一个函数，所有消费者共用。改上限、改抖动比例时只动一处。</div></div>
+
+      <h3 id="race">并发下的竞态</h3>
+      <p>两个消费者同时拿到同一条事件时，<code>claim</code> 必须是原子操作。可以用数据库的唯一索引，也可以用 Redis 的 <code>SET NX</code>，但一定要带过期时间，否则一次崩溃就会把这个键永久锁死。</p>
+
+      <h2 id="test">怎么验证幂等</h2>
+      <p>最直接的办法是在测试里把同一条事件连续投递 10 次，然后断言副作用只发生了一次。再把并发数调到 20 跑一遍，覆盖竞态路径。</p>
+
+      <h2 id="end">小结</h2>
+      <p>幂等键由生产方生成并与业务语义绑定；消费端用原子操作抢占；业务操作与幂等记录放进同一个事务；失败要释放锁；用重复投递与并发测试来验证。把这五件事做完，重复投递就不再是需要担心的问题。</p>
+    </div>
+
+    <div class="author reveal"><span class="av">周</span><div><b>周屿</b><p>后端工程师，负责交易链路的稳定性。正在把团队的消费端逐个改造成幂等，欢迎交流你在状态机上的实践。</p></div></div>
+    <h2 class="related-h">延伸阅读</h2>
+    <nav class="related" aria-label="延伸阅读">
+      <a class="rel a reveal" href="#"><span class="cover"><i>退避</i></span><b>指数退避的三个参数，怎么定才不雪崩</b><span>工程实践 · 6 分钟</span></a>
+      <a class="rel b reveal" href="#"><span class="cover"><i>对账</i></span><b>每天千万级消息，我们怎么做对账</b><span>数据 · 8 分钟</span></a>
+      <a class="rel c reveal" href="#"><span class="cover"><i>状态机</i></span><b>订单状态机落地：一张表还是四张表</b><span>架构 · 11 分钟</span></a>
+    </nav>
+  </article>
+</main>
+<button class="totop" type="button" aria-label="回到顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<script>
+// 阅读进度、回到顶部、目录指示块、复制按钮。（变量不要取名叫 top：和浏览器自带的全局变量 window.top 重名，脚本会直接报错）
+const links=[...document.querySelectorAll('.toc .links a')];const heads=links.map(a=>document.querySelector(a.getAttribute('href')));
+const thumb=document.querySelector('.toc .links .thumb'),bar=document.querySelector('.progress i'),toTop=document.querySelector('.totop');
+// 当前小节 = 最后一个已经滚过阅读线（距顶 120px）的标题；页面顶部时默认高亮第一项
+const mark=()=>{let i=0;heads.forEach((h,k)=>{if(h&&h.getBoundingClientRect().top<120)i=k});links.forEach((a,k)=>a.classList.toggle('on',k===i));
+  const on=links[i];if(on&&thumb&&thumb.offsetParent){thumb.style.top=on.offsetTop+'px';thumb.style.height=on.offsetHeight+'px'}
+  const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';
+  toTop.classList.toggle('show',scrollY>600)};
+addEventListener('scroll',mark,{passive:true});mark();
+document.querySelectorAll('.prose pre button').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(b.closest('pre').querySelector('code').innerText);const t=b.textContent;b.textContent='已复制';b.classList.add('ok');setTimeout(()=>{b.textContent=t;b.classList.remove('ok')},1400)}));
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# 依赖和缓存
+node_modules/
+package.json
+package-lock.json
+__pycache__/
+*.pyc
+.netcache/
+
+# 构建和截图的中间产物
+shots/
+*.usedfonts
+*.mustchars
+
+# 系统文件
+.DS_Store
+Thumbs.db

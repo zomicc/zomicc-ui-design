@@ -1,0 +1,223 @@
+<!-- 落地页补充区块（look：soft-pro）：工作方式、成效数据、客户评价、价格、常见问题。
+     样张里没有这五块，这里给出现成的写法，在 soft-pro 上验证过能过机审。
+     当深底用的那几块（成效横幅、高亮价格卡、步骤圆点）走 --solid、--on-solid 两个 token，深色主题下直接拷进来就能用。
+     用法：把需要的整块 HTML 拷进你的页面；把下面样式块里的规则（一对 style 标签之间的全部内容）整段插到源文件 PAGE 段那条分界线注释的下面（样张自己的断点上面，不要放到断点后面）；内容全部换成自己的。
+     类名都以 px- 开头，不会和 FOUNDATION、样张里的类名冲突。自己新写的样式，类名也要带一个自己的前缀：
+     短类名（.st、.ok、.ic、.n）会和样张里已有的类撞上，出现"绿字压绿底"这种查起来很费劲的问题。
+     自己写的小块不要用 footer、header、section 这类裸标签名去接样式：样张给它们写过全局规则（比如 footer 有 56px 的上下内边距），会盖到你的小块上。用 div 加带前缀的类名。
+     下面的文案都是示例，全部换成你自己的（示例是一家虚构的冷链温控产品"霜衡"，人名、公司名也是虚构的，不要照抄；
+     机审会把和这里一模一样的句子列出来）。
+     内容长度有讲究，照着写：每一步的说明 24 到 34 个字；大评价 62 到 80 个字；小评价 22 到 32 个字；价格档位的卖点 3 到 4 条，每条 6 到 14 个字；
+     常见问题的回答 50 到 80 个字。短了卡片里会空出一块，长了会把旁边等高的卡片撑高。
+     想在某一句后面手动断行（<br>）之前先对一下每行放得下几个字（1440 宽、照这里的版式）：大评价一行约 23 个字，小评价一行约 34 个字，
+     第一步下面的小卡里名称一行约 12 个字。一句话本来就放不进一行时，在句号处断行反而会多出一行。 -->
+
+<style>
+/* ===== 工作方式：三步流程 ===== */
+.px-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.px-steps::before{content:"";position:absolute;left:calc(100% / 6);right:calc(100% / 6);top:14px;height:2px;background:var(--line-strong)}
+.px-step{position:relative;display:flex;flex-direction:column;gap:12px}
+.px-step .px-n{width:28px;height:28px;border-radius:50%;background:var(--solid);color:var(--on-solid);font-size:13px;font-weight:600;display:grid;place-items:center}
+.px-step h3{font-size:18px;font-weight:600;line-height:1.4}
+.px-step>p{font-size:14px;line-height:1.7;color:var(--ink-2);min-height:48px}
+/* 每一步下面的小界面 */
+.px-mini{margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow-sm);display:grid;gap:8px;align-content:start;min-height:176px;flex:1}   /* flex:1：三张小卡跟着最高的一张等高（第 14 轮：内容少的那张矮一截） */
+.px-row{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.4;min-width:0}
+.px-row .px-ic{width:28px;height:28px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;flex:none;color:var(--ink-2)}
+.px-row .px-tx{min-width:0;flex:1}
+.px-row .px-tx b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px-row .px-tx small{display:block;font-size:13px;color:var(--ink-3)}
+.px-row .px-st{font-size:13px;color:var(--ink-3);white-space:nowrap}
+.px-row .px-st.px-ok{color:var(--up)}
+.px-bar{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.px-bar i{display:block;height:100%;border-radius:999px;background:var(--solid)}
+.px-bubble{background:var(--accent-soft);border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.55}
+.px-cite{display:flex;gap:6px;flex-wrap:wrap}
+.px-cite span{font-size:13px;line-height:1.5;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);background:var(--surface)}
+.px-drop{border:1.5px dashed var(--line-strong);border-radius:var(--r-sm);padding:12px;text-align:center;font-size:14px;color:var(--ink-2)}
+
+/* ===== 成效数据：深色横幅 ===== */
+.px-stats{background:var(--solid);color:var(--on-solid);border-radius:var(--r-lg);padding:44px 40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.px-stats b{display:block;font-family:var(--font-display);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.px-stats b small{font-size:22px;color:var(--accent-on-solid,var(--accent));margin-left:2px}   /* 深色主题下 --accent 在这块的底色上不够深，走 --accent-on-solid */
+.px-stats span{display:block;margin-top:10px;font-size:14px;line-height:1.6;opacity:.66}
+
+/* ===== 客户评价：一条大评价配两张小卡 ===== */
+.px-quotes{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:stretch}
+.px-quote{display:flex;flex-direction:column;gap:20px;padding:28px}
+.px-quote blockquote{margin:0;font-family:var(--font-display);font-weight:700;font-size:26px;line-height:1.5;letter-spacing:-.015em}
+.px-quote.px-sm blockquote{font-family:var(--font-body);font-weight:400;font-size:14px;line-height:1.75;color:var(--ink-2)}
+/* 大卡里引语和署名之间的一行数字：大卡被右列撑高时，靠它把中间填满，不留一块空 */
+.px-qstats{display:flex;gap:36px;padding-top:18px;border-top:1px solid var(--line);margin-top:auto}
+.px-qstats b{display:block;font-family:var(--font-display);font-weight:800;font-size:28px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.px-qstats span{display:block;margin-top:4px;font-size:13px;color:var(--ink-3)}
+.px-who{display:flex;align-items:center;gap:12px}
+.px-av{width:36px;height:36px;border-radius:50%;background:var(--id-1);color:var(--on-id);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.px-who b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.px-who span:not(.px-av){display:block;font-size:13px;color:var(--ink-3);line-height:1.4}   /* 不写 :not(.px-av) 的话，这条会把头像的 display:grid 盖成 block，头像里的字就不居中了 */
+.px-quote.px-sm .px-who{margin-top:auto}
+.px-quote-col{display:grid;gap:20px;align-content:stretch}
+
+/* ===== 价格：三档，中间一档高亮 ===== */
+.px-pricing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.px-plan{position:relative;display:flex;flex-direction:column;gap:0;padding:28px}
+.px-plan .name{font-size:16px;font-weight:600}
+.px-plan .desc{margin-top:4px;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.px-plan .price{margin:18px 0 4px;font-family:var(--font-display);font-weight:800;font-size:40px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.px-plan .price small{font-family:var(--font-body);font-size:14px;font-weight:400;letter-spacing:0;color:var(--ink-3);margin-left:4px}
+.px-plan ul{margin:20px 0 24px;display:grid;gap:10px;padding:0;list-style:none}
+.px-plan li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.55}
+.px-plan li svg{flex:none;margin-top:3px;color:var(--accent)}
+.px-plan .btn{margin-top:auto}
+.px-plan.px-hot{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}
+.px-plan.px-hot .desc,.px-plan.px-hot .price small{color:color-mix(in srgb,var(--on-solid) 80%,var(--solid));opacity:1}
+.px-plan.px-hot li{color:color-mix(in srgb,var(--on-solid) 92%,var(--solid))}   /* 这两行原来写死半透明白：深色主题下这块是亮底，白字会隐形（第 11 轮踩到）。一律从 --on-solid、--solid 调出来 */
+.px-plan .pill{position:absolute;top:20px;right:20px}
+.px-plan.px-hot .pill{background:var(--accent);color:var(--on-accent)}
+.px-plan.px-hot .pill i{background:var(--on-accent)}
+
+/* ===== 常见问题：手风琴，默认只展开第一条 ===== */
+.px-faq-list{border-top:1px solid var(--line-strong)}
+.px-faq{border-bottom:1px solid var(--line-strong)}
+.px-faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;font-size:16px;font-weight:600;line-height:1.5;cursor:pointer;list-style:none}
+.px-faq summary::-webkit-details-marker{display:none}
+.px-faq summary svg{flex:none;color:var(--ink-3);transition:transform .2s}
+.px-faq[open] summary svg{transform:rotate(45deg)}
+.px-faq p{padding:0 0 20px;max-width:38em;font-size:14px;line-height:1.8;color:var(--ink-2)}
+
+@media (max-width:860px){
+  .px-steps{grid-template-columns:minmax(0,1fr)}
+  .px-steps::before{display:none}
+  .px-step>p{min-height:0}
+  .px-stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:32px 24px;gap:24px 20px}
+  .px-stats b{font-size:36px}
+  .px-quote blockquote{font-size:22px}
+  .px-quotes,.px-pricing{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
+<!-- ===== 工作方式：三步，每步一个小界面 ===== -->
+<section class="section wrap" id="how">
+  <div class="sec-head"><div><h2 class="h2">三步接入<br>第一间冷库</h2></div><p class="lead">从贴上探头到手机收到第一条告警，一个下午就能完成。</p></div>
+  <ol class="px-steps">
+    <li class="px-step"><span class="px-n">1</span><h3>把探头贴上去</h3><p>库内、库门、机组和车厢都能装，一台网关带 32 个探头。</p>
+      <div class="px-mini">
+        <div class="px-row"><span class="px-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/></svg></span><span class="px-tx"><b>一号库 · 库内</b><small>−18.2 ℃</small></span><span class="px-st px-ok">已完成</span></div>
+        <div class="px-row"><span class="px-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/></svg></span><span class="px-tx"><b>月台 · 3 号门</b><small>4.6 ℃</small></span><span class="px-st px-ok">已完成</span></div>
+        <div class="px-row"><span class="px-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/></svg></span><span class="px-tx"><b>三号库 · 机组</b><small>61 ℃</small></span><div class="px-bar" style="flex:1"><i style="width:62%"></i></div></div>
+        <div class="px-drop">扫码绑定探头，或输入网关编号</div>
+      </div>
+    </li>
+    <li class="px-step"><span class="px-n">2</span><h3>自动校准并画曲线</h3><p>每 30 秒采一次样，开关门的时段单独标出来，都能追到原始记录。</p>
+      <div class="px-mini">
+        <div class="px-row"><span class="px-tx"><b>校准 32 个探头</b><small>误差都在 0.3 ℃ 以内</small></span><span class="px-st px-ok">完成</span></div>
+        <div class="px-row"><span class="px-tx"><b>采到 2,880 个样本</b><small>平均每 30 秒一个</small></span><span class="px-st px-ok">完成</span></div>
+        <div class="px-row"><span class="px-tx"><b>生成当日曲线</b></span><span class="px-st num">92%</span></div>
+        <div class="px-bar"><i style="width:92%"></i></div>
+      </div>
+    </li>
+    <li class="px-step"><span class="px-n">3</span><h3>超标时第一时间知道</h3><p>告警里带着前后一小时的曲线，点开就能看到是哪一次开门。</p>
+      <div class="px-mini">
+        <div class="px-bubble">三号库库内温度 22:41 升到 −12.6 ℃，持续 14 分钟，对应月台 3 号门一次开门。</div>
+        <div class="px-cite"><span>三号库 · 当日曲线</span><span>月台 3 号门 · 开门记录</span></div>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- ===== 成效数据：深色横幅，四个大数字 ===== -->
+<div class="wrap" style="margin-block:8px"><div class="px-stats">
+  <div><b class="num">41<small>%</small></b><span>鲜货损耗平均降幅，接入半年之后</span></div>
+  <div><b class="num">26<small>分钟</small></b><span>从告警发出到有人赶到现场</span></div>
+  <div><b class="num">1,700<small>+</small></b><span>冷库在用，其中 290 间过万平方米</span></div>
+  <div><b class="num">98<small>%</small></b><span>告警在货物受损之前被处理</span></div>
+</div></div>
+
+<!-- ===== 客户评价：一条大评价配两张小卡 ===== -->
+<section class="section wrap" id="quotes">
+  <div class="sec-head"><div><h2 class="h2">他们把巡库<br>换成了一条曲线</h2></div><p class="lead">每条评价都来自公开的客户回访。</p></div>
+  <div class="px-quotes">
+    <figure class="card px-quote">
+      <blockquote>“以前值班的同事每隔两小时要进库抄一次表，零下二十多度，手套都得摘。现在他们先看手机上的曲线，剩下要进库的，都是真出了事才来的。”</blockquote>
+      <div class="px-qstats">
+        <div><b class="num">−54%</b><span>进库次数</span></div>
+        <div><b class="num">3 天</b><span>接入用时</span></div>
+      </div>
+      <div class="px-who"><span class="px-av">林</span><div><b>林晓桐</b><span>冷链负责人 · 北岸生鲜</span></div></div>
+    </figure>
+    <div class="px-quote-col">
+      <figure class="card px-quote px-sm">
+        <blockquote>“接入一周，值班群里『温度多少』这类消息少了七成。”</blockquote>
+        <div class="px-who"><span class="px-av" style="background:var(--id-2)">周</span><div><b>周屿</b><span>仓储经理 · 海石冷链</span></div></div>
+      </figure>
+      <figure class="card px-quote px-sm">
+        <blockquote>“曲线能追到每一次开门，是我们敢签赔付条款的底气。”</blockquote>
+        <div class="px-who"><span class="px-av" style="background:var(--id-3)">陈</span><div><b>陈默</b><span>品控总监 · 丰禾食品</span></div></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 价格：三档，中间一档高亮 ===== -->
+<section class="section wrap" id="pricing">
+  <div class="sec-head"><div><h2 class="h2">按探头收费<br>不按冷库数量</h2></div><p class="lead">所有档位都不限告警次数。年付享 8 折。</p></div>
+  <div class="px-pricing">
+    <div class="card px-plan">
+      <div class="name">免费版</div><p class="desc">小仓库试用，一间冷库以内。</p>
+      <div class="price num">¥0<small>永久免费</small></div>
+      <ul>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>最多 8 个探头</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>1 间冷库，保留 7 天曲线</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>告警带前后曲线</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>每天一封汇总邮件</li>
+      </ul>
+      <a class="btn btn-ghost" href="#">免费开始</a>
+    </div>
+    <div class="card px-plan px-hot">
+      <span class="pill"><i></i>最多客户选这档</span>
+      <div class="name">团队版</div><p class="desc">按探头收费，每个每月。</p>
+      <div class="price num">¥6<small>每个探头 / 月</small></div>
+      <ul>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>不限冷库和探头</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>接入现有网关和 PLC</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>权限按库分开</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>每周一份温控合规报告</li>
+      </ul>
+      <a class="btn" style="background:var(--accent);color:var(--on-accent)" href="#">开始 14 天试用</a>
+    </div>
+    <div class="card px-plan">
+      <div class="name">企业版</div><p class="desc">整仓托管，按年签约。</p>
+      <div class="price num">定制<small>按年签约</small></div>
+      <ul>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>团队版的全部功能</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>本地部署或专有云</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>审计日志与 SSO</li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>专人对接历史数据</li>
+      </ul>
+      <a class="btn btn-ghost" href="#">联系销售</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 常见问题：手风琴，默认只展开第一条 ===== -->
+<section class="section wrap" id="faq">
+  <div class="sec-head"><div><h2 class="h2">常被问到的<br>四个问题</h2></div><p class="lead">没找到答案的话，页面底部的邮箱可以直接写信给我们。</p></div>
+  <div class="px-faq-list">
+    <details class="px-faq" open>
+      <summary>断网的时候，告警还发得出来吗？<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>发得出来。网关自带 4G 备份卡，宽带断了自动切到流量；探头到网关这一段用的是不联网的无线，恢复之后再把数据补传。</p>
+    </details>
+    <details class="px-faq">
+      <summary>温度数据能追溯到哪一步？<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>每一条告警都连着前后一小时的原始采样，能定位到是哪一个探头、哪一次开门，导出来就是监管认可的冷链台账。</p>
+    </details>
+    <details class="px-faq">
+      <summary>老冷库没有网线怎么办？<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>不用布线。探头用电池，续航三年，信号能穿两堵保温墙；一间冷库只要一台网关，放在办公室有电的地方就够了。</p>
+    </details>
+    <details class="px-faq">
+      <summary>监管来查的时候拿得出记录吗？<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>拿得出。曲线和告警按库归档、保留五年，随时能导出一份带签章的 PDF，时间轴和监管要求的冷链台账对得上。</p>
+    </details>
+  </div>
+</section>

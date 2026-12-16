@@ -1,0 +1,247 @@
+/* ================= FOUNDATION（原样保留；换肤只改 :root 里的 token） ================= */
+@mx-font inter 400..700;
+@mx-font sans-sc 700;
+@mx-font sans-sc 900;
+@mx-font jetbrains-mono 500;
+
+/* --side-* 是侧栏配色，默认深色（底色 --side-bg，上面叠一层渐变 --side-grad）。想要浅色侧栏，在页面样式的 :root 里覆盖这几个值（取值见 LOOK.md）。
+   --c1 到 --c5 是五色分类色：指标卡的图标块、角色标签、图表都用它们，一眼能分清。每个颜色三个值：--cN 画线和图标，--cN-soft 做浅底，--cN-ink 是浅底上用的深色字 */
+:root{
+  --bg:#F2F4FA; --surface:#FFFFFF; --surface-2:#F7F8FC; --surface-3:#ECEFF6;
+  --ink:#121623; --ink-2:#46506A; --ink-3:#5F6A87; --line:#E2E6F0; --line-strong:#C7CEDF;
+  --accent:#2B5CE6; --accent-soft:#E8EEFD; --accent-hover:#2149C4; --on-accent:#FFFFFF;
+  --accent-top:#3A66EA; --accent-grad:linear-gradient(180deg,var(--accent-top),var(--accent));   /* 按钮和当前导航项上叠的那层渐变：起点 --accent-top，终点 --accent，两端上的白字对比度都不低于 4.9:1，底色仍是 --accent。换强调色时这两个值一起换 */
+  --up:#0E6E4E; --up-soft:#DDF3E9; --down:#C22A3E; --down-soft:#FBE6EA; --warn:#8A5A05; --warn-soft:#FBF0D6;
+  --c1:#2B5CE6; --c1-soft:#E8EEFD; --c1-ink:#2247B8;
+  --c2:#0FA596; --c2-soft:#DCF4F1; --c2-ink:#0A6B62;
+  --c3:#EE9A1C; --c3-soft:#FDEFD9; --c3-ink:#8A5605;
+  --c4:#8A5CE6; --c4-soft:#EFE8FC; --c4-ink:#6239BF;
+  --c5:#E4547C; --c5-soft:#FBE4EC; --c5-ink:#B32852;
+  --ch-1:var(--c1); --ch-2:var(--c2); --ch-3:var(--c3); --ch-4:var(--c4); --ch-5:var(--c5); --ch-6:var(--ink-3);   /* 图表的分类色，依次取用 */
+  --font-body:"MX Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --font-mono:"MX JetBrains Mono",ui-monospace,Consolas,monospace;
+  --font-display:"MX Sans SC","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --r-sm:8px; --r-md:14px; --r-lg:18px; --r-pill:999px;
+  --shadow-sm:0 1px 2px rgba(18,22,35,.04),0 10px 24px -18px rgba(18,22,35,.25);
+  --shadow-md:0 14px 28px -18px rgba(18,22,35,.38);
+  --sidebar:240px; --topbar:60px; --pad:28px;
+  --side-bg:#1C2342; --side-grad:linear-gradient(180deg,#1C2342 0%,#141829 100%); --side-line:rgba(255,255,255,.08);
+  --side-ink:#F4F6FF; --side-ink-2:#B4BBD8; --side-ink-3:#8E96B8; --side-hover:rgba(255,255,255,.07);
+  --side-on-bg:var(--accent); --side-on-grad:var(--accent-grad); --side-on-ink:#FFFFFF; --side-badge:rgba(255,255,255,.14); --side-badge-ink:#FFFFFF;
+  --side-logo-bg:var(--accent); --side-logo-grad:linear-gradient(135deg,var(--accent-top),var(--accent)); --side-logo-ink:#fff;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","tnum"}
+h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0}
+/* 断行：标题各行长度自动拉匀，最后一行不会只剩一两个字；段落的最后一行避开孤字。手动 <br> 断行不受影响。 */
+h1,h2,h3,h4,.display,.h1,.h2{text-wrap-style:balance}
+div,span,p,li,dd,blockquote,figcaption,td,th,small,label,.muted,.small,.lead{text-wrap-style:pretty}
+/* 标题的手动断行：<br class="br-d"> 只在桌面生效，<br class="br-m"> 只在手机生效 */
+.br-d{display:none}
+@media (min-width:760px){.br-d{display:inline}.br-m{display:none}}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+img{height:auto}   /* 构建时会给每张 img 写上原始的 width 和 height（防止加载时跳动）；不写这一条，页面里的 aspect-ratio 会被 height 属性压住 */
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}   /* 写了 hidden 就一定是藏起来的：组件的 display:grid、flex 盖不掉它 */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:20px;height:20px;margin:0;background:transparent;cursor:pointer;vertical-align:middle}
+input[type=checkbox]::before{content:"";position:absolute;inset:2px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--surface);transition:background .15s,border-color .15s}
+input[type=checkbox]:hover::before{border-color:var(--accent)}
+input[type=checkbox]:checked::before{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]::after{content:"";position:absolute;left:7.5px;top:5px;width:4px;height:8px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+input[type=checkbox]:checked::after{transform:rotate(45deg) scale(1)}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:-.01em}
+.muted{color:var(--ink-3)}
+.h1{font-family:var(--font-display);font-size:24px;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.h2{font-size:16px;font-weight:600;line-height:1.4}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;background:var(--cf,var(--accent))}
+/* 五色：给任何元素加 tint-1 到 tint-5，它里面用到 --cf（线、图标）、--cs（浅底）、--c（浅底上的字）的样式就换成这一套颜色 */
+.tint-1{--cf:var(--c1);--cs:var(--c1-soft);--c:var(--c1-ink)}
+.tint-2{--cf:var(--c2);--cs:var(--c2-soft);--c:var(--c2-ink)}
+.tint-3{--cf:var(--c3);--cs:var(--c3-soft);--c:var(--c3-ink)}
+.tint-4{--cf:var(--c4);--cs:var(--c4-soft);--c:var(--c4-ink)}
+.tint-5{--cf:var(--c5);--cs:var(--c5-soft);--c:var(--c5-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:var(--r-sm);font-size:14px;font-weight:500;line-height:1;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,translate .15s,box-shadow .15s,filter .15s}
+.btn:active{translate:0 1px}
+.btn-primary{background-color:var(--accent);background-image:var(--accent-grad);color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px -8px color-mix(in srgb, var(--accent) 90%, transparent)}
+.btn-primary:hover{background-color:var(--accent-hover);translate:0 -1px}
+.btn-ghost{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+.btn-ghost:hover{background:var(--surface-2);border-color:var(--accent);color:var(--accent)}
+.btn-sm{height:30px;padding:0 10px;font-size:13px}
+/* 表格操作列的文字链接：平时是 --ink-2，鼠标划过才变强调色（不占强调色的名额）。危险的那一个划过变红 */
+.link{color:var(--ink-2);font-weight:500;white-space:nowrap;transition:color .15s}
+.link:hover{color:var(--accent)}
+.link.danger:hover{color:var(--down)}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--surface-3)}
+.seg a{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:7px;font-size:13px;font-weight:500;color:var(--ink-2);transition:background-color .18s,color .18s,box-shadow .18s}
+.seg a:hover{color:var(--ink)}
+.seg a.on{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-sm)}
+/* 面板是纵向弹性容器（.panel-body 占满剩下的高度）：同一排两张卡被网格拉成等高时，正文也跟着到卡片底部，里面的内容才能用 space-between 撑开。
+   指标卡自己写成 grid（.kpi），不受这一条影响 */
+.panel{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-sm);transition:translate .2s,box-shadow .2s,border-color .2s}
+.lift:hover{translate:0 -2px;box-shadow:var(--shadow-md);border-color:var(--line-strong)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:var(--r-sm);font-size:13px;font-weight:500;line-height:1;background:var(--cs,var(--surface-3));color:var(--c,var(--ink-2));white-space:nowrap}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:var(--r-pill);font-size:13px;font-weight:500;line-height:1;white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--up-soft);color:var(--up)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.off{background:var(--surface-3);color:var(--ink-3)}
+.delta{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:13px;font-weight:600;line-height:1;white-space:nowrap;background:var(--up-soft);color:var(--up)}
+.delta::before{content:"";width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-bottom:5px solid currentColor}
+.delta.down{background:var(--down-soft);color:var(--down)}
+.delta.down::before{border-bottom:0;border-top:5px solid currentColor}
+.delta.flat{background:var(--surface-3);color:var(--ink-2)}
+.delta.flat::before{width:5px;height:5px;border:0;border-radius:50%;background:currentColor}
+.field{display:grid;gap:6px}
+.field label{font-size:13px;font-weight:500;color:var(--ink-2)}
+.input,.select,textarea.input{width:100%;height:38px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--surface);font-size:14px;transition:border-color .15s,box-shadow .15s}
+textarea.input{height:auto;min-height:84px;padding:9px 12px;resize:vertical;line-height:1.55}
+.input:hover,.select:hover,textarea.input:hover{border-color:var(--accent)}
+.input::placeholder,textarea.input::placeholder{color:#A3AAB7}
+.input:focus,.select:focus,textarea.input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row b{display:block;font-size:14px;font-weight:500;line-height:1.45}
+.row span{display:block;font-size:13px;color:var(--ink-3);line-height:1.5}
+.switch{position:relative;width:40px;height:22px;flex:none;border:0;border-radius:999px;background:var(--line-strong);cursor:pointer;transition:background-color .22s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:translate .26s cubic-bezier(.34,1.56,.64,1)}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{translate:18px 0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;font-weight:500;color:var(--ink-3);padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle;transition:background-color .12s}
+tbody tr{transition:background-color .15s}
+tbody tr:hover{background:var(--accent-soft)}
+tbody tr:last-child td{border-bottom:0}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--c,var(--c1-ink));background:var(--cs,var(--c1-soft));flex:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:12px 16px 0;overflow-x:auto}
+.tabs a{padding:7px 12px 10px;margin-bottom:-1px;font-size:14px;font-weight:500;color:var(--ink-2);border-bottom:2px solid transparent;border-radius:8px 8px 0 0;white-space:nowrap;transition:color .15s,background-color .15s,border-color .15s}
+.tabs a:hover{color:var(--ink);background:var(--surface-2)}
+.tabs a.on{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
+.bar{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--cf,var(--accent));transform-origin:0 50%;animation:qk-grow-x .8s cubic-bezier(.22,1,.36,1) both}
+/* ---------- 动效（只用 CSS，不用脚本改数字：截图和机审量到的都是动画结束后的样子） ----------
+   入场：给卡片加 reveal 类，构建时注入的脚本在它滚到眼前时加上 in（和 soft-pro 同一套类名）。
+   这里用 animation 不用 transition，卡片上 hover 的位移才不会和入场动画抢同一个 transition */
+.reveal:not(.in){opacity:0}
+.reveal.in{animation:qk-up .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes qk-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes qk-slide{from{translate:-10px 0}to{translate:0 0}}
+@keyframes qk-drop{from{translate:0 -6px}to{translate:0 0}}
+@keyframes qk-draw{from{stroke-dashoffset:1600}to{stroke-dashoffset:0}}
+@keyframes qk-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes qk-grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes qk-pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+/* 图表：折线从头画到尾、面积淡入、柱子从底部长出来、环图弹出来 */
+.mx-chart polyline:not([stroke-dasharray]){stroke-dasharray:1600;animation:qk-draw 1.1s cubic-bezier(.65,0,.35,1) both}
+.mx-chart polygon{animation:qk-pop .6s .25s ease both}
+.mx-bar{transform-box:fill-box;transform-origin:50% 100%;animation:qk-grow .7s cubic-bezier(.22,1,.36,1) both}
+.mx-slices{transform-box:fill-box;transform-origin:center;animation:qk-pop .6s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal:not(.in){opacity:1}}
+
+/* ================= PAGE（每个项目自己写） ================= */
+.log{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2);line-height:1.6}
+.log:first-child{border-top:0;padding-top:0}
+.log b{color:var(--ink);font-weight:500}
+.log .when{font-size:13px;color:var(--ink-3);white-space:nowrap}
+.app{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+.side{background-color:var(--side-bg);background-image:var(--side-grad);color:var(--side-ink);border-right:1px solid var(--side-line);padding:18px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow-y:auto;animation:qk-slide .5s cubic-bezier(.22,1,.36,1) both}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-family:var(--font-display);font-size:17px;font-weight:900;letter-spacing:-.01em}   /* 不写文字颜色，跟着所在的容器走（侧栏里是浅色）；写到别的容器里也不会变成浅字落在浅底上 */
+.brand i{width:30px;height:30px;border-radius:9px;background-color:var(--side-logo-bg);background-image:var(--side-logo-grad);color:var(--side-logo-ink);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;box-shadow:0 6px 14px -6px color-mix(in srgb, var(--accent) 90%, transparent)}
+.brand small{font-weight:400;color:inherit;opacity:.62;font-size:13px;margin-left:auto}
+.nav-title{font-size:13px;font-weight:500;color:var(--side-ink-3);padding:0 10px 6px}
+.nav a{position:relative;display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:8px;color:var(--side-ink-2);font-weight:500;transition:background-color .18s,color .18s}
+.nav a::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--side-on-ink);transform:scaleY(0);transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.nav a:hover{background:var(--side-hover);color:var(--side-ink)}
+.nav a.on{background-color:var(--side-on-bg);background-image:var(--side-on-grad);color:var(--side-on-ink);box-shadow:0 8px 16px -8px color-mix(in srgb, var(--accent) 80%, transparent)}
+.nav a.on::before{transform:scaleY(1)}
+.nav a svg{width:17px;height:17px;flex:none;opacity:.85;transition:translate .18s}
+.nav a:hover svg{translate:1px 0;opacity:1}
+.nav a b{margin-left:auto;font-size:13px;font-weight:500;color:var(--side-badge-ink);background:var(--side-badge);border-radius:var(--r-pill);padding:1px 7px}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid var(--side-line)}
+.side .me .av{color:var(--side-ink);background:var(--side-badge)}
+.side .me b{display:block;font-size:14px;font-weight:600;line-height:1.3;color:var(--side-ink)}
+.side .me span{font-size:13px;color:var(--side-ink-3)}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{height:var(--topbar);background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 var(--pad);position:sticky;top:0;z-index:5;animation:qk-drop .5s .08s cubic-bezier(.22,1,.36,1) both}
+.crumb{font-size:13px;color:var(--ink-3)}
+.crumb b{color:var(--ink);font-weight:500}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;height:34px;width:260px;padding:0 6px 0 12px;border:1px solid transparent;border-radius:var(--r-pill);background:var(--surface-3);color:var(--ink-3);font-size:13px;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.search:hover{border-color:var(--line-strong)}
+.search:focus-within{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);color:var(--ink-2)}
+.search kbd{margin-left:auto;font-family:var(--font-mono);font-size:13px;border:1px solid var(--line-strong);border-radius:5px;padding:0 5px;background:var(--surface);line-height:17px;color:var(--ink-2)}
+.icon-btn{position:relative;width:34px;height:34px;border-radius:10px;border:1px solid transparent;background:transparent;display:grid;place-items:center;color:var(--ink-2);cursor:pointer;transition:background-color .15s,color .15s}
+.icon-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.icon-btn.bell::after{content:"";position:absolute;top:8px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--down);box-shadow:0 0 0 2px var(--surface)}
+.content{padding:var(--pad);display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.page-head .h1{padding-left:12px;border-left:4px solid var(--accent);border-radius:3px}
+.page-head p{color:var(--ink-3);font-size:14px;margin-top:2px;padding-left:16px}
+.page-head .actions{display:flex;align-items:center;gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.charts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+.charts>*{min-width:0}   /* 两栏都比内容窄也不撑破：环图、表格这类有最小宽度的东西待在栏里，窄了由它们自己换版 */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.strip span{display:block;font-size:13px;color:var(--ink-2)}
+.strip b{display:block;font-size:18px;line-height:1.3}
+.strip .bar{margin-top:8px}
+.panel-body>*{min-width:0}
+/* container-type 让下面的字号能按卡片自己的宽度算（100cqw 就是卡片宽度） */
+.kpi{position:relative;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:min-content;gap:2px 12px;overflow:hidden;container-type:inline-size}
+.kpi::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--cs,var(--surface-3)),rgba(255,255,255,0) 68%);opacity:.75;pointer-events:none}
+.kpi>*{position:relative;min-width:0}
+/* 图标块在左、跨标签和数字两行；有图标块时标签、数字排在它右边。没有图标块的指标卡（老写法）还是一列 */
+.kpi:has(>.kpi-ic){grid-template-columns:40px minmax(0,1fr)}
+.kpi:has(>.kpi-ic)>:not(.kpi-ic):not(.kpi-foot):not(.kpi-spark){grid-column:2}
+.kpi-ic{grid-row:1/3;align-self:center;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--cs,var(--surface-3));color:var(--cf,var(--accent))}
+.kpi-ic svg{width:20px;height:20px}
+/* 字号跟着卡片宽度走（下面三条 @container，量的是卡片的内容宽度）：数字能用的宽度是它减去图标块那 52px。
+   实测等宽数字 10 个字的金额（286,542.18）在 30px 时宽 174px、26px 时 151px、22px 时 128px，阈值按这几个数加 52 来定。
+   卡片窄了就降一档字号（都是整数），金额不会溢出被裁掉。不支持容器查询的浏览器一直是 30px */
+.kpi strong{font-size:30px;font-weight:500;line-height:1.15;letter-spacing:-.02em}
+@container (max-width:225px){.kpi strong{font-size:26px}}
+@container (max-width:202px){.kpi strong{font-size:22px}}
+@container (max-width:179px){.kpi strong{font-size:20px}}
+.kpi small{font-size:13px;color:var(--ink-3)}
+.kpi small em{font-style:normal;font-weight:600;color:var(--up)}
+.kpi-foot{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
+.kpi-foot small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 迷你走势固定在卡片右下角，涨跌那一行给它让出位置：卡片高度不随有没有走势、文字多长而变（四张卡等高，内容也齐底） */
+.kpi-spark{position:absolute;right:14px;bottom:12px;display:flex;align-items:center;pointer-events:none}
+.kpi-spark svg{max-width:88px}
+.kpi:has(>.kpi-spark) .kpi-foot{padding-right:98px}
+.table-wrap{overflow-x:auto}
+.act{display:inline-flex;gap:12px}
+.table-panel .thead{display:flex;align-items:center;gap:12px;padding:0 20px 14px;flex-wrap:wrap}
+.table-panel .thead .input{width:240px;height:34px;margin-left:auto;max-width:100%}
+.table-panel .foot{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.pager{display:flex;gap:4px}
+.pager a{min-width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;padding:0 6px;color:var(--ink-2);transition:background-color .15s,border-color .15s,color .15s}
+.pager a:hover{border-color:var(--accent);color:var(--accent)}
+.pager a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.panel-head{padding:16px 20px 0}
+.panel-head p{color:var(--ink-3);font-size:14px;margin-top:1px}
+.panel-body{padding:18px 20px 20px}
+.form{display:grid;gap:16px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form .foot{display:flex;justify-content:flex-end;gap:8px;padding-top:16px;border-top:1px solid var(--line)}
+.role{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:12px 0}
+.role+.role{border-top:1px solid var(--line)}
+.role .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--cs,var(--surface-3));color:var(--c,var(--ink-2));font-style:normal;font-weight:600;font-size:13px}   /* 里面是一个字，算文字：浅底上用 --c（深一档的分类色），不用 --cf */
+.role b{display:block;font-size:14px;font-weight:550;line-height:1.4}
+.role span{font-size:13px;color:var(--ink-3)}
+.role .cnt{font-size:13px;color:var(--ink-2);font-weight:500}
+.who{display:flex;align-items:center;gap:10px}
+.who b{font-weight:550}
+/* 1360px 以下四张指标卡一排放不下 10 个字的金额，改成两行两列（机审只量 1440 和 390，这一段要自己看） */
+@media (max-width:1360px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:1080px){.app{grid-template-columns:minmax(0,1fr)}.charts{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+@media (max-width:720px){:root{--pad:16px}.kpi strong{font-size:26px}.page-head{flex-direction:column;align-items:flex-start}.form .two{grid-template-columns:minmax(0,1fr)}.search{display:none}.table-wrap table{min-width:var(--tbl-min,900px)}.hide-m{display:none}.main{min-width:0}.content{min-width:0}}
+@media (max-width:520px){.kpis{grid-template-columns:minmax(0,1fr)}}

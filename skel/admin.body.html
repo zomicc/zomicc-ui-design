@@ -1,0 +1,73 @@
+<!-- 骨架：后台设置页与表单（look：quiet-admin）。样张里验证过的页面样式已经带进 <style> 的 PAGE 段（侧栏、顶栏、页头、面板、表单、开关、表格）。
+     区块顺序见 playbooks/admin.md：侧栏顶栏、页头、两栏表单区（左边两三个分组面板，右边说明卡或危险操作）。
+     颜色：标签、头像、图标块加 tint-1 到 tint-5 分色；危险操作用 --down。动效不用写脚本：面板加 reveal 类就有入场动画（脚本构建时自动注入） -->
+
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="#"><i>字</i>产品名</a>
+    <nav class="nav">
+      <a href="#"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>概览</a>
+      <a class="on" href="#"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>这个页面</a>
+      <a href="#"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M5 6h14M5 18h14"/></svg>成员管理</a>
+    </nav>
+    <!-- 导航分组：分组标题（.nav-title）和它下面的 <nav class="nav"> 必须包在同一个 div 里。
+         侧栏是纵向弹性容器，标题直接放进去的话，它和导航之间会多出 20px -->
+    <div>
+      <div class="nav-title">系统</div>
+      <nav class="nav"><a href="#"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>系统设置</a></nav>
+    </div>
+    <div class="me"><span class="av">林</span><div><b>姓名</b><span>职位</span></div></div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="crumb">一级 / <b>这个页面</b></div>
+      <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>搜索<kbd>Ctrl K</kbd></div>
+      <button class="icon-btn bell" aria-label="通知"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0"/></svg></button>
+    </header>
+
+    <div class="content">
+      <!-- 页头：标题、一句说明。右边不放按钮，保存在表单底部 -->
+      <div class="page-head">
+        <div><h1 class="h1">页面标题</h1><p>一句话说明改了这里的设置会发生什么。</p></div>
+      </div>
+
+      <!-- 表单区：左两栏、右一栏 -->
+      <div class="grid2">
+        <div style="display:grid;gap:20px">
+          <!-- 每个面板：标题、一句说明、字段。短字段两两并排（.two），帮助文字放输入框下方 -->
+          <section class="panel reveal">
+            <div class="panel-head"><h2 class="h2">分组标题</h2><p>一句话说明这一组管什么。</p></div>
+            <div class="panel-body form">
+              <div class="field"><label>字段名</label><input class="input" placeholder="占位示例"></div>
+              <div class="two">
+                <div class="field"><label>短字段</label><input class="input"></div>
+                <div class="field"><label>短字段</label><input class="input"></div>
+              </div>
+              <div class="field"><label>下拉字段</label><select class="select"><option>选项一</option><option>选项二</option></select></div>
+              <div class="field"><label>多行字段</label><textarea class="input" placeholder="占位示例"></textarea></div>
+            </div>
+          </section>
+          <!-- 再放一到两个分组面板：开关行用 .row + .switch（aria-checked="true" 表示打开） -->
+          <section class="panel reveal">
+            <div class="panel-head"><h2 class="h2">分组标题</h2></div>
+            <div class="panel-body">
+              <div class="row"><div><b>开关标题</b><span>一行说明</span></div><button class="switch" role="switch" aria-checked="true" aria-label="开关标题"></button></div>
+              <div class="row"><div><b>开关标题</b><span>一行说明</span></div><button class="switch" role="switch" aria-checked="false" aria-label="开关标题"></button></div>
+            </div>
+          </section>
+          <!-- 表单底部：取消 + 保存（.foot 放在 .form 里面，不要写成 class="form foot"） -->
+          <div class="foot"><button class="btn btn-ghost">取消</button><button class="btn btn-primary">保存</button></div>
+        </div>
+
+        <!-- 右栏：说明卡（或角色列表、危险操作）。危险操作用 --down 色，放在最下面 -->
+        <section class="panel reveal">
+          <div class="panel-head"><h2 class="h2">说明卡标题</h2><p>一句话。</p></div>
+          <div class="panel-body">
+            <p class="muted" style="font-size:14px;line-height:1.7">两三行说明，回答用户在这个页面最常问的问题。</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

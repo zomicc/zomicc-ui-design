@@ -1,0 +1,12 @@
+.topbar-nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-nav .wrap{height:64px;display:flex;align-items:center;gap:32px}
+.topbar-nav .brand{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:-.01em;color:var(--ink)}
+.topbar-nav .nav-links{display:flex;gap:24px;font-size:15px;color:var(--ink-2)}
+.topbar-nav .btn{margin-left:auto}
+/* 兜底：.display、.wrap、.section 只有 soft-pro、warm-photo 的 FOUNDATION 里有；quiet-admin、read-doc 里没有（它们的大标题是 .h1、.title）。
+   :where() 的优先级是 0，look 自己定义了的以 look 的为准，没有定义的才用这里的大字排版、内容宽度和区块留白 */
+:where(.display){font-family:var(--font-display);font-weight:800;line-height:1.15;letter-spacing:-.02em;font-size:clamp(36px,6vw,68px)}
+h1.display{margin-bottom:.3em}   /* 单独写、不放进上面那条：FOUNDATION 里的 h1,h2,…{margin:0} 优先级比 :where() 高，写进去会被它清掉。大标题的行高比字身矮，下面不留空，字的轮廓会伸到下一行上（机审判成文字重叠） */
+:where(.wrap){width:min(1120px,100% - 48px);margin-inline:auto}
+:where(.section){padding-block:72px}
+@media (max-width:720px){.topbar-nav .nav-links{display:none}}

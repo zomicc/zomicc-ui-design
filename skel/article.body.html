@@ -1,0 +1,140 @@
+<!-- 骨架：文章页与长报告（look：read-doc）。样张里验证过的页面样式已经带进 <style> 的 PAGE 段，正文的 .prose（标题、代码块、提示框、表格、引用、旁注、首字下沉）在 FOUNDATION 里。
+     结构见 playbooks/article.md：顶栏、文章头、左侧粘性目录 + 右侧正文、文末作者卡和延伸阅读。
+     颜色各管一类意思：砖红是主色；提示框默认砖红（注意），.tip 青（技巧），.warn 琥珀（警告），.info 蓝（备注）；标签 .b 青、.c 琥珀、.d 蓝。
+     动效不用写脚本：给图、提示框、引文、表格这些"块"加 reveal 类就有入场动画（脚本构建时自动注入）；段落不加，读起来不晃。
+     阅读进度条、目录指示块、回到顶部、复制按钮由页面底部的脚本管，照抄即可 -->
+
+<div class="progress" aria-hidden="true"><i></i></div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><i>字</i>站点名</a>
+  <nav><a href="#">栏目一</a><a href="#">栏目二</a><a href="#">栏目三</a></nav>
+  <a class="btn btn-ghost" href="#">订阅</a>
+</div></header>
+
+<main class="wrap post">
+  <!-- 目录：只列 h2（二级标题），和正文里的 id 一一对应。高亮和指示块由页面底部的脚本控制 -->
+  <aside class="toc" aria-label="目录">
+    <div class="lbl">本文目录</div>
+    <nav class="links">
+      <i class="thumb" aria-hidden="true"></i>
+      <a href="#s1">小节一</a>
+      <a href="#s2">小节二</a>
+      <a href="#s3">小节三</a>
+      <a href="#s4">小结</a>
+    </nav>
+  </aside>
+
+  <article>
+    <header class="head">
+      <span class="cat">分类</span>
+      <h1 class="title">文章标题<br>断行后每行不超过 9 个字</h1>
+      <p class="standfirst">导语两三行：这篇解决什么问题、读完能做什么。</p>
+      <!-- 标签：三四个，各管一类（主题、难度、是否附代码）。默认灰的，.b 青、.c 琥珀、.d 蓝 -->
+      <div class="tags"><span class="tag">主题</span><span class="tag b">子主题</span><span class="tag c">入门</span><span class="tag d">附代码</span></div>
+      <div class="byline"><span class="av">周</span><div><b>作者</b><span>发布日期，阅读约 N 分钟</span></div></div>
+      <!-- 文头图：一张贴题的示意图，首屏不全是文字。3 到 5 个框就够，画这篇文章的核心流程或结构；
+           图里的字写 15px 以上（小于 12px 机审会报）；有需求给的真图就换成 img 标签（src 指向 assets 里裁好的图）。
+           画两张：横版给桌面（外面是 only-d），竖版给手机（外面是 only-m），760px 处自动切换。
+           横版在手机上会被屏幕右边缘截断，两轮盲评的裁判都点了这一条，机审也会提醒。
+           连线不要从文字或方框上穿过：回路从方框上方绕，说明文字放在连线碰不到的地方（机审量不到这一条，只能看图）。
+           方框可以用三种浅色区分步骤的轻重：--accent-soft（关键的一步）、--blue-soft、--surface-2，结果用 --c-teal 这类实色 -->
+      <figure class="diagram reveal">
+        <div class="scroll only-d"><svg viewBox="0 0 720 150" role="img" aria-label="示意图">
+          <defs><marker id="arw-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--ink-3)"/></marker></defs>
+          <g font-size="15" fill="var(--ink)">
+            <rect x="16" y="30" width="150" height="52" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+            <text x="91" y="61" text-anchor="middle">起点</text>
+            <rect x="226" y="30" width="170" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="311" y="61" text-anchor="middle" font-weight="600">① 关键的一步</text>
+            <rect x="456" y="30" width="110" height="52" rx="8" fill="var(--blue-soft)" stroke="var(--c-blue)"/>
+            <text x="511" y="61" text-anchor="middle">② 第二步</text>
+            <rect x="606" y="30" width="98" height="52" rx="8" fill="var(--c-teal)"/>
+            <text x="655" y="61" text-anchor="middle" fill="#fff">结果</text>
+          </g>
+          <g stroke="var(--ink-3)" stroke-width="1.5" fill="none" marker-end="url(#arw-d)">
+            <path d="M166 56h52"/><path d="M396 56h52"/><path d="M566 56h32"/>
+          </g>
+        </svg></div>
+        <div class="scroll only-m"><svg viewBox="0 0 340 296" role="img" aria-label="示意图（竖版）">
+          <defs><marker id="arw-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--ink-3)"/></marker></defs>
+          <g font-size="15" fill="var(--ink)">
+            <rect x="95" y="6" width="150" height="44" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+            <text x="170" y="33" text-anchor="middle">起点</text>
+            <rect x="95" y="82" width="150" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+            <text x="170" y="109" text-anchor="middle" font-weight="600">① 关键的一步</text>
+            <rect x="95" y="158" width="150" height="44" rx="8" fill="var(--blue-soft)" stroke="var(--c-blue)"/>
+            <text x="170" y="185" text-anchor="middle">② 第二步</text>
+            <rect x="95" y="234" width="150" height="44" rx="8" fill="var(--c-teal)"/>
+            <text x="170" y="261" text-anchor="middle" fill="#fff">结果</text>
+          </g>
+          <g stroke="var(--ink-3)" stroke-width="1.5" fill="none" marker-end="url(#arw-m)">
+            <path d="M170 50v24"/><path d="M170 126v24"/><path d="M170 202v24"/>
+          </g>
+        </svg></div>
+        <figcaption><b>图 1</b>一句话说明这张图。</figcaption>
+      </figure>
+    </header>
+
+    <!-- 正文：1500 字以上，四到六个小节，每节第一句是结论 -->
+    <div class="prose" style="margin-top:36px">
+      <!-- 第一段的第一个字用 <span class="drop"> 包起来（首字下沉）。只给第一段 -->
+      <p><span class="drop">开</span>头一段：用一个具体场景引出问题。</p>
+
+      <h2 id="s1">小节标题写成一个结论</h2>
+      <p>先给结论，再解释。需要强调的词用 &lt;mark&gt; 包起来，一节里最多一两处。</p>
+      <!-- 有序列表和无序列表要带序号或圆点（.prose 里已经恢复），小结用有序列表列三到五条 -->
+      <ol><li>要点一，一句话。</li><li>要点二，一句话。</li></ol>
+      <!-- 大号引文：一句值得单独拎出来的话 -->
+      <blockquote class="reveal">一句值得单独拎出来的话。</blockquote>
+
+      <h2 id="s2">小节标题</h2>
+      <p>解释这个结论为什么成立。</p>
+      <!-- 旁注：一段不影响主线、但读者会想知道的补充。宽屏时飘在正文右侧，窄屏和手机上是正文里的一小段。一篇文章两三处就够 -->
+      <aside class="note"><b>旁注标题</b>一两句补充说明。</aside>
+      <pre class="reveal"><div class="bar"><span>文件名.js</span><span class="lang">JavaScript</span><button type="button">复制</button></div><code><span class="k">const</span> key = <span class="f">idemKey</span>(ev);  <span class="c">// 注释</span>
+  <span class="k">return</span> store.<span class="f">claim</span>(key, <span class="s">'done'</span>);</code></pre>
+       <!-- 代码一行不超过 34 个半角字符（含缩进；汉字算 2 个）：手机上代码块可用宽度只有 306px 左右，超了就要横向滑动。
+            写不完就在运算符前面拆行，变量名缩短；一个代码块不超过 24 行 -->
+      <p>代码块后面接一段解释，说明这段代码做了什么，不要连着放两段代码。</p>
+
+      <!-- 提示框：图标 + 标题 + 正文。默认砖红是"注意"；.tip 青（技巧）、.warn 琥珀（警告）、.info 蓝（备注）。一篇里三四块就够 -->
+      <div class="callout reveal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><div><b>提示标题</b>两三行说明。</div></div>
+      <div class="callout tip reveal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><div><b>技巧标题</b>两三行说明。</div></div>
+
+      <h2 id="s3">小节标题</h2>
+      <p>需要比较时用表格。</p>
+      <table class="reveal"><thead><tr><th>方案</th><th>适合场景</th><th>代价</th></tr></thead><tbody>
+        <tr><td>方案一</td><td>一句话</td><td>一句话</td></tr>
+        <tr><td>方案二</td><td>一句话</td><td>一句话</td></tr>
+      </tbody></table>
+
+      <h2 id="s4">小结</h2>
+      <ol><li>要点一。</li><li>要点二。</li><li>要点三。</li></ol>
+    </div>
+
+    <!-- 作者卡 + 延伸阅读：三张卡各带一块不同颜色的封面（.a 砖红、.b 青、.c 蓝），封面上是那篇文章的关键词（两三个字）。卡里固定三样东西：封面、标题、说明，窄屏下的位置由样式表安排好，不要再往里加第四样 -->
+    <div class="author reveal"><span class="av">周</span><div><b>作者</b><p>一句话介绍，正在做什么。</p></div></div>
+    <h2 class="related-h">延伸阅读</h2>
+    <nav class="related" aria-label="延伸阅读">
+      <a class="rel a reveal" href="#"><span class="cover"><i>关键词</i></span><b>相关文章的标题</b><span>栏目 · 阅读约 6 分钟</span></a>
+      <a class="rel b reveal" href="#"><span class="cover"><i>关键词</i></span><b>相关文章的标题</b><span>栏目 · 阅读约 8 分钟</span></a>
+      <a class="rel c reveal" href="#"><span class="cover"><i>关键词</i></span><b>相关文章的标题</b><span>栏目 · 阅读约 5 分钟</span></a>
+    </nav>
+  </article>
+</main>
+<!-- @skel:script 回到顶部的按钮和下面这段页面脚本（阅读进度、目录指示、复制）。整体换正文时（look.mjs body）从这一行起是保留的，不用拷进新的正文 -->
+<button class="totop" type="button" aria-label="回到顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<script>
+// 阅读进度、回到顶部、目录指示块、复制按钮。（变量不要取名叫 top：和浏览器自带的全局变量 window.top 重名，脚本会直接报错）
+// 进度条、回到顶部的按钮、目录，页面上没有也照常运行（整体换正文时这段脚本会保留，新正文里不一定有这几样）
+const links=[...document.querySelectorAll('.toc .links a')];const heads=links.map(a=>a.getAttribute('href')&&document.querySelector(a.getAttribute('href')));
+const thumb=document.querySelector('.toc .links .thumb'),bar=document.querySelector('.progress i'),toTop=document.querySelector('.totop');
+// 当前小节 = 最后一个已经滚过阅读线（距顶 120px）的标题；页面顶部时默认高亮第一项
+const mark=()=>{let i=0;heads.forEach((h,k)=>{if(h&&h.getBoundingClientRect().top<120)i=k});links.forEach((a,k)=>a.classList.toggle('on',k===i));
+  const on=links[i];if(on&&thumb&&thumb.offsetParent){thumb.style.top=on.offsetTop+'px';thumb.style.height=on.offsetHeight+'px'}
+  if(bar){const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%'}
+  if(toTop)toTop.classList.toggle('show',scrollY>600)};
+addEventListener('scroll',mark,{passive:true});mark();
+document.querySelectorAll('.prose pre button').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(b.closest('pre').querySelector('code').innerText);const t=b.textContent;b.textContent='已复制';b.classList.add('ok');setTimeout(()=>{b.textContent=t;b.classList.remove('ok')},1400)}));
+</script>

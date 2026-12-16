@@ -1,0 +1,154 @@
+/* ================= FOUNDATION（原样保留；换肤只改 :root 里的 token） ================= */
+@mx-font newsreader 500;
+@mx-font serif-sc 700;
+@mx-font serif-sc 600;
+@mx-font onest 400..600;
+
+:root{
+  --bg:#17120F; --surface:#211A15; --surface-2:#2B221B;
+  --cream:#F3EADF; --cream-2:rgba(243,234,223,.70); --cream-3:rgba(243,234,223,.60);
+  --ink:var(--cream); --ink-2:var(--cream-2); --ink-3:var(--cream-3);
+  --line:rgba(243,234,223,.12); --line-strong:rgba(243,234,223,.26);
+  --accent:#D9A85B; --accent-soft:rgba(217,168,91,.14); --accent-hover:#E6B96F; --on-accent:#1B1410;
+  --shade:23,18,15; --glass:33,26,21;
+  --font-display:"MX Newsreader","MX Serif SC","Songti SC","STSong","SimSun",serif;
+  --font-body:"MX Onest",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --r-sm:10px; --r-md:18px; --r-lg:28px; --r-pill:999px;
+  --shadow-lg:0 30px 70px -30px rgba(0,0,0,.65);
+  --w:1240px; --gutter:24px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--font-body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0}
+/* 断行：标题各行长度自动拉匀，最后一行不会只剩一两个字；段落的最后一行避开孤字。手动 <br> 断行不受影响。 */
+h1,h2,h3,h4,.display,.h1,.h2{text-wrap-style:balance}
+div,span,p,li,dd,blockquote,figcaption,td,th,small,label,.muted,.small,.lead{text-wrap-style:pretty}
+/* 标题的手动断行：<br class="br-d"> 只在桌面生效，<br class="br-m"> 只在手机生效 */
+.br-d{display:none}
+@media (min-width:760px){.br-d{display:inline}.br-m{display:none}}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+img{height:auto}   /* 构建时会给每张 img 写上原始的 width 和 height（防止加载时跳动）；不写这一条，页面里的 aspect-ratio 会被 height 属性压住 */
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}   /* 写了 hidden 就一定是藏起来的：组件的 display:grid、flex 盖不掉它 */
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:min(var(--w),100% - var(--gutter)*2);margin-inline:auto}
+.display{font-family:var(--font-display);font-weight:500;letter-spacing:-.015em;line-height:1.2}
+.h2{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;line-height:1.28;font-size:clamp(28px,3.2vw,44px)}
+.h3{font-family:var(--font-display);font-weight:600;letter-spacing:0;line-height:1.45;font-size:22px}
+.lead{font-size:18px;line-height:1.8;color:var(--cream-2)}
+.muted{color:var(--cream-3)}
+.small{font-size:14px;line-height:1.65}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 26px;border-radius:var(--r-pill);font-weight:500;font-size:15px;line-height:1;border:1px solid transparent;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.btn:active{transform:translateY(1px)}
+.btn-accent,.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-accent:hover,.btn-primary:hover{background:var(--accent-hover)}
+.btn-line,.btn-ghost{border-color:var(--line-strong);color:var(--cream)}
+.btn-line:hover,.btn-ghost:hover{border-color:var(--cream)}
+.link{border-bottom:1px solid var(--line-strong);padding-bottom:2px;transition:border-color .2s}
+.link:hover{border-color:var(--accent);color:var(--accent)}
+.section{padding-block:112px}
+.photo{border-radius:var(--r-md);overflow:hidden;background:var(--surface-2)}
+.photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.94) contrast(1.02)}
+/* 实拍图上压字：三层遮罩（左深右浅、底部压暗、顶部给导航留深度）。--shade 是 --bg 的 RGB，换背景时要一起改 */
+.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--shade),.9) 0%,rgba(var(--shade),.72) 34%,rgba(var(--shade),.28) 58%,rgba(var(--shade),.06) 80%),linear-gradient(0deg,rgba(var(--shade),.92) 0%,rgba(var(--shade),0) 46%),linear-gradient(180deg,rgba(var(--shade),.82) 0%,rgba(var(--shade),.5) 10%,rgba(var(--shade),0) 26%)}
+/* 毛玻璃卡片：压在照片上的信息卡 */
+.glass{background:rgba(var(--glass),.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-lg)}
+.rule{border:0;border-top:1px solid var(--line)}
+@media (max-width:860px){:root{--gutter:20px}.section{padding-block:68px}}
+
+/* ================= PAGE（每个项目自己写） ================= */
+.nav{position:absolute;inset:0 0 auto;z-index:10}
+.nav .wrap{height:84px;display:flex;align-items:center;gap:40px}
+.brand{font-family:var(--font-display);font-weight:600;font-size:24px;letter-spacing:.02em}
+.brand small{font-family:var(--font-body);font-size:13px;letter-spacing:.28em;color:var(--cream-2);margin-left:12px;vertical-align:middle}
+.nav-links{display:flex;gap:30px;font-size:15px;color:var(--cream-2)}
+.nav-links a:hover{color:var(--cream)}
+.nav .btn{margin-left:auto;height:42px;padding:0 20px;font-size:14px}
+.hero{position:relative;min-height:min(92vh,860px);display:flex;align-items:flex-end;overflow:hidden;background:var(--bg)}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 45%;filter:saturate(.9)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.45fr .8fr;gap:48px;align-items:end;padding-bottom:72px}
+.place{font-size:15px;color:var(--cream);letter-spacing:.02em}   /* 常规字重的小字压在照片上要 5.2:1，七成透明的奶油色不够 */
+.hero h1{font-size:clamp(42px,6.2vw,84px);line-height:1.14;margin-top:18px;max-width:13em}
+.hero .lead{margin-top:26px;max-width:24em;color:var(--cream)}   /* 首屏的字都压在照片上：说明文字也用足色的奶油色，七成透明的 --cream-2 常常只有 4.9:1 */
+.hero .cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.hero-card{padding:26px 26px 22px}
+.hero-card .lbl{font-size:13px;color:var(--cream-2)}   /* 卡压在照片上：小字用 --cream-2，--cream-3 常常不到 5.2:1 */
+.hero-card strong{display:block;font-family:var(--font-display);font-weight:500;font-size:44px;line-height:1.1;letter-spacing:-.01em;margin:6px 0 16px}
+.hero-card dl{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.hero-card dl div{display:grid;grid-template-columns:64px 1fr;gap:12px;font-size:14px;line-height:1.55}
+.hero-card dt{color:var(--cream-2)}
+.hero-card .link{display:inline-block;margin-top:18px;font-size:14px}
+.statement .wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:64px;align-items:center}
+.statement h2{font-size:clamp(30px,3.9vw,52px);line-height:1.34}
+.statement h2 em{font-style:italic;color:var(--accent)}
+.statement .lead{margin-top:28px;max-width:34em}
+.statement .muted{margin-top:10px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;margin-top:34px}
+.facts b{display:block;font-family:var(--font-display);font-weight:500;font-size:38px;line-height:1.1}
+.facts span{font-size:14px;color:var(--cream-3)}
+/* 主张区右栏的四个数字排成一列，和左边"标题加说明"的高度接近。
+   以前是左边只放两行标题、右边说明加 2×2 数字：左栏下面会空出三四百像素的大块，盲评里裁判每一份评判都点了这个 */
+.statement .facts{grid-template-columns:minmax(0,1fr);gap:0;margin-top:0}
+.statement .facts>div{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:baseline;gap:18px;padding:15px 0;border-top:1px solid var(--line)}
+.statement .facts>div:first-child{border-top:0;padding-top:0}
+.statement .facts>div:last-child{padding-bottom:0}
+.statement .facts b{font-size:36px}
+.beans{background:var(--surface)}
+.beans-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:40px}
+.beans-head p{max-width:24em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{display:flex;flex-direction:column}
+.card .body{display:flex;flex-direction:column;flex:1}
+.card .photo{aspect-ratio:4/5}
+.card .body{padding:18px 4px 0}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card .price{font-family:var(--font-display);font-size:22px}
+.card .notes{color:var(--cream-2);font-size:14px;margin-top:4px}
+.card .meta{display:flex;gap:14px;color:var(--cream-3);font-size:13px;margin-top:10px}
+.card .buy{margin-top:14px;height:42px;font-size:14px;align-self:flex-start}
+.card .notes{min-height:calc(1.6em * 2)}
+.craft .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:72px;align-items:stretch}
+/* 左栏拉伸到和步骤一样高，竖图占满标题下面剩余的高度：图片的底边对着最后一步的底边。
+   以前是"竖图固定 3 比 4，再调步骤的留白去凑等高"：步骤说明写成一行就凑不上，右下角空出 235px */
+.craft .side{display:flex;flex-direction:column}
+.craft .photo{position:relative;flex:1;min-height:360px;margin-top:32px}
+.craft .photo img{position:absolute;inset:0}
+.steps{counter-reset:s}
+.steps li{display:grid;grid-template-columns:72px 1fr;gap:20px;padding:54px 0;border-top:1px solid var(--line)}   /* 上下留白 54px 只是留白。两栏等高靠上面的 .craft .side，不靠这里的留白 */
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:var(--font-display);font-weight:500;font-size:40px;line-height:1;color:var(--accent);letter-spacing:-.02em}
+.steps p{color:var(--cream-2);font-size:15px;margin-top:6px;max-width:30em}
+.steps .tag{display:inline-block;margin-top:12px;font-size:13px;color:var(--cream-2);border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:4px 12px}
+.visit{position:relative;min-height:640px;display:flex;align-items:flex-end}
+.visit .photo{position:absolute;inset:0;border-radius:0}
+.visit .photo img{height:100%}
+.visit .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(var(--shade),.86),rgba(var(--shade),.04) 62%)}
+.visit .wrap{position:relative;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;padding-bottom:64px}
+.visit h2{font-size:clamp(30px,4.2vw,56px)}
+.visit dl{display:grid;grid-template-columns:auto auto;gap:10px 28px;font-size:15px;line-height:1.6;padding:22px 26px}
+.visit dt{color:var(--cream-3)}
+footer{padding:64px 0 32px}
+footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}
+footer h4{font-size:14px;font-weight:500;color:var(--cream-3);margin-bottom:14px}
+footer li{font-size:15px;line-height:2.1;color:var(--cream-2)}
+footer .foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:28px;padding-top:22px;font-size:13px;color:var(--cream-3)}
+@media (max-width:980px){
+  .nav-links{display:none}
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:28px;padding-bottom:48px}
+  .hero{min-height:0;padding-top:84px}
+  .hero-card{max-width:440px}
+  .statement .wrap,.craft .wrap{grid-template-columns:minmax(0,1fr);gap:36px}
+  .craft .side{display:block}
+  .craft .photo{aspect-ratio:3/4;min-height:0}
+  .cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .visit .wrap{grid-template-columns:minmax(0,1fr)}
+  footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+/* 手机上首屏的文字占画面中间一大段，桌面上"左深右浅"的遮罩不够用：换成上下方向的，文字那一段加深（机审会逐段量压在图上的文字的对比度） */
+/* 手机上品牌行只留中文名：中文名加英文副标在 390px 下会折行，末行只剩一个词 */
+@media (max-width:620px){.steps li{padding:30px 0}.brand{white-space:nowrap}.brand small{display:none}.cards{grid-template-columns:minmax(0,1fr)}.card .photo{aspect-ratio:5/4}.hero h1{font-size:clamp(38px,11vw,54px)}.hero-bg{object-position:62% 40%}.hero-shade{background:linear-gradient(180deg,rgba(var(--shade),.74) 0%,rgba(var(--shade),.68) 22%,rgba(var(--shade),.78) 46%,rgba(var(--shade),.92) 64%,rgba(var(--shade),.98) 100%)}}
