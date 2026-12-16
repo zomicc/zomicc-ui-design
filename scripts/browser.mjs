@@ -28,7 +28,8 @@ export function playwrightVersion() {
   try { return JSON.parse(fs.readFileSync(path.join(playwrightDir(), 'package.json'), 'utf8')).version; } catch { return ''; }
 }
 
-// 安卓 nanoMuse 的沙箱（Alpine 跑在 proot 里）里 Chromium 装得上、起不来；官方文档的原话是 "apk add chromium does install but does not start under PRoot on Android"
+// 安卓 nanoMuse 的沙箱（Alpine 跑在 proot 里）：Chromium 装得上也起得来，但要带对参数（--no-sandbox --disable-gpu --disable-dev-shm-usage；
+// 2026-12 在 proot 沙箱里实测通过：apk add chromium 后 headless 截图正常）。早先"起不来"的结论是不带这些参数时的误判
 export const onPhone = process.env.NANOMUSE_DEVICE === 'android';
 
 // 在 PATH 里找可执行文件
@@ -57,10 +58,11 @@ export function browserOptions(extra = []) {
   const args = [...BASE_ARGS, ...extra];
   const exe = String(process.env.MX_BROWSER || '').trim();
   if (exe) return { executablePath: exe, args: [...args, '--no-sandbox'], how: `MX_BROWSER 指定的浏览器（${exe}）` };
-  if (onPhone) return { missing: '安卓 nanoMuse 的沙箱里 Chromium 起不来（它的 proot 沙箱不支持），不用试了' };
   if (process.platform === 'linux') {
     const p = which(['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'chrome']);
-    if (p) return { executablePath: p, args: [...args, '--no-sandbox'], how: `PATH 里的 ${path.basename(p)}（${p}）` };
+    // 容器和安卓 proot 沙箱里必须关 GPU、不共用 /dev/shm，不然起不来或截着截着崩；桌面 Linux 上带着也无害
+    const safe = ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'];
+    if (p) return { executablePath: p, args: [...args, ...safe], how: `PATH 里的 ${path.basename(p)}（${p}）` };
     return { missing: 'Linux 上没找到浏览器：apk add chromium（Alpine）或 apt install chromium（Debian、Ubuntu），或者设环境变量 MX_BROWSER 指向一个 Chromium 内核浏览器的可执行文件' };
   }
   return { channel: 'msedge', args, how: '本机的 Microsoft Edge' };
@@ -73,7 +75,7 @@ export async function launchBrowser(extra = []) {
     console.error('缺少 playwright-core（截图和机审用它驱动浏览器）。安装：');
     console.error(`  npm i playwright-core --prefix "${path.dirname(fileURLToPath(import.meta.url))}"`);
     console.error('  国内网络慢时在后面加 --registry=https://registry.npmmirror.com');
-    console.error('没有浏览器的环境（安卓 nanoMuse 的沙箱等）不用装它：设 MX_NO_BROWSER=1，node look.mjs run 会只做构建和构建自检');
+    console.error('没有浏览器又不想装的环境可以设 MX_NO_BROWSER=1，node look.mjs run 会只做构建和构建自检');
     process.exit(3);
   }
   const { chromium } = await import(pathToFileURL(path.join(dir, 'index.mjs')).href);
