@@ -70,7 +70,6 @@ function runPy(args) {
 // 默认用 Edge 的那两种系统这里查不出"装没装"，要到真起浏览器的时候才知道：起不来时 shot.mjs 的退出码是 4，run 也会转成无浏览器模式
 function noBrowserReason() {
   if (String(process.env.MX_NO_BROWSER || '').trim()) return '环境变量 MX_NO_BROWSER 已设置';
-  if (onPhone) return '安卓 nanoMuse 的沙箱里 Chromium 起不来';
   if (!playwrightDir()) return '没有 playwright-core（截图脚本用它驱动浏览器）';
   const bo = browserOptions();
   if (bo.missing) return bo.missing;
