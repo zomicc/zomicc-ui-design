@@ -1,0 +1,10 @@
+/* 变体 B：居中 hero。文案和按钮居中，产品窗口放到下方占满容器宽度 */
+.hero-b .wrap{display:flex;flex-direction:column;gap:56px}
+.hero-b-copy{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:720px;margin:0 auto}
+.hero-b-copy .pill{align-self:center}
+.hero-b-copy .lead{max-width:32em}
+.hero-b-copy .cta{justify-content:center}
+.hero-b-copy .proof{justify-content:center}
+.stage-b{min-height:0;padding-top:0}
+.stage-b .window{margin-left:0}
+.stage-b .float-a{left:0;bottom:-26px}

@@ -1,0 +1,11 @@
+/* 变体 C：沉浸 hero。文案在上方偏左，产品窗口全宽在下方，视觉重心从侧栏变成整个窗口 */
+.hero-c{padding-block:64px 72px}
+.hero-c .wrap{display:flex;flex-direction:column;gap:40px}
+.hero-c-copy{max-width:560px}
+.hero-c-copy .lead{max-width:30em}
+.proof-c{margin-top:0}
+.stage-c{min-height:0;padding-top:0;width:100%}
+.stage-c .win-wrap{width:100%}
+.stage-c .window{margin-left:0;width:100%}
+.stage-c .win-body{grid-template-columns:52px 1fr 220px;min-height:320px}
+.float-c{right:0;bottom:-20px;top:auto}

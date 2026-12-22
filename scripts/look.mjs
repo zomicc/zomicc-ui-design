@@ -119,8 +119,15 @@ function init() {
   if (kind === 'landing' && look === 'warm-photo') { console.log(`注意：${look} 要配 --kind commerce（已按 commerce 出骨架）。以照片为主的页面（电商、餐饮、文旅、品牌官网）都用 warm-photo 加 commerce。`); kind = 'commerce'; }
   else if (kind === 'commerce' && look !== 'warm-photo') { console.log(`注意：${look} 的电商骨架对不上，已按 --kind landing 出骨架。`); kind = 'landing'; }
   const skelDir = path.join(skillDir, 'skel');
-  const bodyFile = path.join(skelDir, `${kind}.body.html`);
-  const body = fs.existsSync(bodyFile) ? fs.readFileSync(bodyFile, 'utf8') : fs.readFileSync(path.join(skelDir, 'generic.body.html'), 'utf8');
+  const variant = get('variant', 'a');
+  const bodyFile = variant === 'a' ? path.join(skelDir, `${kind}.body.html`) : path.join(skelDir, `${kind}.${variant}.body.html`);
+  const body = fs.existsSync(bodyFile) ? fs.readFileSync(bodyFile, 'utf8') : (variant !== 'a' ? (console.log(`注意：没有 ${kind}.${variant}.body.html，用的是默认骨架`), fs.readFileSync(path.join(skelDir, `${kind}.body.html`), 'utf8')) : fs.readFileSync(path.join(skelDir, 'generic.body.html'), 'utf8'));
+  // 变体 CSS：在样张样式后面追加一段覆盖（还在断点前面），改 hero 的构图
+  let variantCss = '';
+  if (variant !== 'a') {
+    const vcss = path.join(skelDir, `${kind}.${variant}.style.css`);
+    if (fs.existsSync(vcss)) variantCss = '\n\n/* ===== 变体 ' + variant + ' 覆盖（init 自动加在断点前面） ===== */\n' + fs.readFileSync(vcss, 'utf8').trim();
+  }
   const { lines, classes } = tokenComment(look);
   let pageCss = '';
   const notes = [];
@@ -136,6 +143,7 @@ function init() {
   // 样张的页面样式以断点（@media）收尾。新写的普通样式必须放在断点前面：
   // 同优先级的规则按源顺序生效，写在断点后面会把断点里的规则整个盖掉，而且不报错。这里在第一个断点前画一条分界线。
   // 页面样式里没有断点的（手机骨架的 mobile.style.css），分界线画在末尾：后面那句"普通样式写到分界线的后面"才有所指
+  pageCss += variantCss;
   const atMedia = pageCss.search(/(^|\n)@media\b/);
   if (atMedia >= 0) {
     const cutAt = pageCss[atMedia] === '\n' ? atMedia + 1 : atMedia;
@@ -582,3 +590,4 @@ else if (cmd === 'doctor') doctor();
 else if (cmd === 'py') passthrough('');
 else if (cmd === 'img') passthrough('imgtool.py');
 else { console.error('usage: node look.mjs <list|init|build|run|body|doctor|py|img> ...'); process.exit(2); }
+
